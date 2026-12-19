@@ -5,261 +5,568 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="description" content="Sistem Informasi Pengelolaan Barang & Kasir Terintegrasi - Toko Berkah, Bulakamba" />
   <title>Toko Berkah — Sistem Pengelolaan Barang & Kasir</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='none'%3E%3Cpath d='M8 56L19 45' stroke='%235F6560' stroke-width='4.5' stroke-linecap='round'/%3E%3Cpath d='M45 19L56 8' stroke='%235F6560' stroke-width='4.5' stroke-linecap='round'/%3E%3Cg transform='rotate(-45 32 32)'%3E%3Crect x='13' y='21' width='38' height='22' rx='10' fill='%232D6A4F'/%3E%3Crect x='21' y='21' width='5.5' height='22' fill='%23E9ECE8'/%3E%3Crect x='30.5' y='21' width='5.5' height='22' fill='%23D8C89E'/%3E%3Crect x='39.5' y='21' width='5.5' height='22' fill='%2374C69D'/%3E%3C/g%3E%3C/svg%3E" />
 
+  <!-- Font Google: Inter & IBM Plex Mono -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 
+  <!-- Tailwind CSS CDN + konfigurasi -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    if (typeof tailwind !== 'undefined') {
-      tailwind.config = {
-        darkMode: 'class',
-        theme: {
-          extend: {
-            fontFamily: {
-              sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
-              mono: ['IBM Plex Mono', 'ui-monospace', 'SFMono-Regular', 'monospace']
-            },
-            colors: {
-              brand: {
-                50: '#EFF6FF',
-                100: '#DBEAFE',
-                500: '#3B82F6',
-                600: '#2563EB',
-                700: '#1D4ED8'
-              }
-            }
-          }
-        }
-      };
-    }
-  </script>
+  <script src="js/tailwind-config.js"></script>
 
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <!-- Library PDF (Nota 2 Rangkap, PO, & Laporan) -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
 
-  <script>
-    (function () {
-      try {
-        const saved = localStorage.getItem('tb_theme');
-        if (saved === 'dark' || (!saved && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
-          document.documentElement.classList.add('dark');
-        }
-      } catch (e) {}
-    })();
-  </script>
+  <!-- Inisialisasi Tema Awal (Mencegah Kedip Layar) -->
+  <script src="js/theme-init.js"></script>
 
-  <link rel="stylesheet" href="style.css" />
+  <!-- Stylesheet utama -->
+  <link rel="stylesheet" href="css/style.css" />
 </head>
-<body class="min-h-screen selection:bg-blue-600 selection:text-white">
+<body class="min-h-screen selection:bg-[#2D6A4F] selection:text-white">
 
+  <!-- Ambient Liquid Glass Mesh Background -->
+  <div id="ambient-bg" class="no-print" aria-hidden="true"></div>
+
+  <!-- Floating Snackbar Notification -->
   <div id="toast-container" class="no-print fixed bottom-6 left-1/2 -translate-x-1/2 z-[999] flex flex-col-reverse items-center gap-2 w-[calc(100%-2rem)] max-w-[440px] pointer-events-none"></div>
 
+  <!-- Opening Splash Screen -->
   <div id="app-opening" class="no-print is-hidden select-none" aria-live="polite">
-    <div class="op-glow" aria-hidden="true"></div>
-    <div class="relative z-10 flex flex-col items-center text-center px-6">
-      <svg class="op-logo w-11 h-11 mb-4" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-        <path d="M5 31L11.5 24.5" stroke="#64748B" stroke-width="2.1" stroke-linecap="round"/>
-        <path d="M24.5 11.5L31 5" stroke="#64748B" stroke-width="2.1" stroke-linecap="round"/>
-        <g transform="rotate(-45 18 18)">
-          <rect x="8.5" y="13" width="19" height="10" rx="5" class="fill-white dark:fill-slate-900 stroke-slate-800 dark:stroke-slate-200" stroke-width="1.8"/>
-          <line x1="13.5" y1="13.8" x2="13.5" y2="22.2" stroke="#2563EB" stroke-width="2.2"/>
-          <line x1="17.8" y1="13.8" x2="17.8" y2="22.2" stroke="#F59E0B" stroke-width="2.2"/>
-          <line x1="22.2" y1="13.8" x2="22.2" y2="22.2" stroke="#38BDF8" stroke-width="1.8"/>
+    <div class="flex flex-col items-center text-center px-6">
+      <svg class="tb-logo-mark w-14 h-14 mb-4" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <path d="M8 56L19 45" stroke="#5F6560" stroke-width="4.5" stroke-linecap="round"/>
+        <path d="M45 19L56 8" stroke="#5F6560" stroke-width="4.5" stroke-linecap="round"/>
+        <g transform="rotate(-45 32 32)">
+          <rect x="13" y="21" width="38" height="22" rx="10" fill="#2D6A4F"/>
+          <rect x="21" y="21" width="5.5" height="22" class="fill-[#E9ECE8] dark:fill-[#0B0D0C]"/>
+          <rect x="30.5" y="21" width="5.5" height="22" fill="#D8C89E"/>
+          <rect x="39.5" y="21" width="5.5" height="22" fill="#74C69D"/>
         </g>
       </svg>
-      <div id="opening-title" class="op-title text-[20px] font-bold">TOKO BERKAH</div>
-      <div id="opening-subtitle" class="op-sub mt-1.5 text-[12.5px] text-slate-500 dark:text-slate-400">Suku Cadang Elektronik, Bulakamba</div>
+      <div id="opening-title" class="op-title text-[20px] font-bold tracking-tight">Toko Berkah</div>
+      <div id="opening-subtitle" class="mt-1 text-[12.5px] text-[#5F6560] dark:text-[#9FA8A2]">Suku Cadang Elektronik, Bulakamba</div>
     </div>
   </div>
 
-  <div id="modal-overlay" class="no-print hidden fixed inset-0 z-50 bg-slate-950/55 backdrop-blur-[2px] flex items-center justify-center p-4 overflow-y-auto">
-    <div id="modal-box" class="modal-panel bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 rounded-xl shadow-2xl w-full max-w-lg overflow-hidden my-auto">
-      <div class="flex items-center justify-between px-5 py-4 border-b border-slate-100 dark:border-slate-800">
-        <h3 id="modal-title" class="text-[15px] font-semibold text-slate-900 dark:text-slate-100">Judul Modal</h3>
-        <button type="button" onclick="closeModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors" aria-label="Tutup modal">
+  <!-- General Modal Overlay -->
+  <div id="modal-overlay" class="no-print hidden fixed inset-0 z-50 bg-[#141615]/35 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
+    <div id="modal-box" class="modal-panel riq-card w-full max-w-lg overflow-hidden my-auto">
+      <div class="flex items-center justify-between px-6 py-4 border-b border-black/[0.06] dark:border-white/[0.08]">
+        <h3 id="modal-title" class="text-[15.5px] font-bold">Judul Modal</h3>
+        <button type="button" onclick="closeModal()" class="p-1.5 rounded-full text-[#6C706C] hover:text-[#141615] dark:hover:text-white hover:bg-white/60 dark:hover:bg-white/10 transition-colors cursor-pointer" aria-label="Tutup modal">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
         </button>
       </div>
-      <div id="modal-body" class="p-5 max-h-[75vh] overflow-y-auto"></div>
-      <div id="modal-footer" class="px-5 py-3.5 bg-slate-50 dark:bg-[#0F172A] border-t border-slate-100 dark:border-slate-800 flex items-center justify-end gap-2"></div>
+      <div id="modal-body" class="p-6 max-h-[75vh] overflow-y-auto"></div>
+      <div id="modal-footer" class="px-6 py-4 bg-white/35 dark:bg-black/20 border-t border-black/[0.06] dark:border-white/[0.08] flex items-center justify-end gap-2"></div>
     </div>
   </div>
 
-  <div id="print-area" class="hidden"></div>
-
-  <!-- HALAMAN LOGIN -->
-  <div id="login-view" class="min-h-screen w-full flex flex-col lg:flex-row">
-    <div class="login-brand-panel relative lg:w-[46%] xl:w-[45%] flex flex-col justify-between p-8 sm:p-10 lg:p-12 text-white overflow-hidden">
-      <div class="relative z-10 flex items-center gap-3.5">
-        <svg class="w-8 h-8 flex-shrink-0" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-          <path d="M5 31L11.5 24.5" stroke="#94A3B8" stroke-width="2.2" stroke-linecap="round"/>
-          <path d="M24.5 11.5L31 5" stroke="#94A3B8" stroke-width="2.2" stroke-linecap="round"/>
-          <g transform="rotate(-45 18 18)">
-            <rect x="8.5" y="13" width="19" height="10" rx="5" fill="#1E293B" stroke="#E2E8F0" stroke-width="1.8"/>
-            <line x1="13.5" y1="13.8" x2="13.5" y2="22.2" stroke="#38BDF8" stroke-width="2.2"/>
-            <line x1="17.8" y1="13.8" x2="17.8" y2="22.2" stroke="#F59E0B" stroke-width="2.2"/>
-            <line x1="22.2" y1="13.8" x2="22.2" y2="22.2" stroke="#38BDF8" stroke-width="1.8"/>
-          </g>
+  <!-- Dropdown Profil Akun (Di luar header agar backdrop blur menembus konten di belakangnya) -->
+  <div id="avatar-menu-dropdown" class="no-print hidden riq-popover fixed w-60 p-2 z-40" onclick="event.stopPropagation()">
+    <div class="px-3 py-2.5 border-b border-black/[0.06] dark:border-white/[0.08] flex items-center gap-2.5">
+      <span id="dropdown-avatar-icon" class="w-8 h-8 rounded-full bg-[#2D6A4F] text-white flex items-center justify-center flex-shrink-0">
+        <svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <circle cx="12" cy="8.2" r="3.8"/>
+          <path d="M4.6 19.35c0-3.45 3.3-5.85 7.4-5.85s7.4 2.4 7.4 5.85c0 .58-.47 1.05-1.05 1.05H5.65c-.58 0-1.05-.47-1.05-1.05z"/>
         </svg>
-        <div>
-          <div class="text-[15px] font-bold tracking-tight text-white leading-tight">TOKO BERKAH</div>
-          <div class="text-[12px] text-slate-400 leading-tight mt-0.5">Suku Cadang Elektronik, Bulakamba</div>
+      </span>
+      <div class="min-w-0 flex-1">
+        <div id="user-fullname" class="text-[13.5px] font-bold truncate">Nama Pengguna</div>
+        <div class="flex items-center gap-1.5 mt-0.5">
+          <span id="user-role-label" class="text-[11.5px] text-[#5F6560] dark:text-[#C2CBC5] truncate">Peran</span>
+          <span id="app-mode-pill" class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-[#DFF0E6] text-[#1E543C]">Demo</span>
         </div>
-      </div>
-
-      <div class="relative z-10 mt-8 lg:mt-10 max-w-[460px]">
-        <h1 class="text-[26px] sm:text-[28px] font-bold tracking-tight text-white leading-[1.22]">
-          Sistem Pengelolaan Barang <span class="whitespace-nowrap">&amp; Kasir</span>
-        </h1>
-        <p class="mt-3.5 text-[13.5px] leading-[1.7] text-slate-300/85 text-justify">
-          Satu platform operasional terpadu untuk mengelola katalog suku cadang, memantau batas stok minimum, menerbitkan pesanan ke supplier, melayani transaksi kasir, hingga menyusun laporan keuangan harian secara otomatis.
-        </p>
-      </div>
-
-      <div id="login-3d-anchor" class="relative z-10 my-5 w-full h-[240px] sm:h-[270px] lg:h-[290px] cursor-grab active:cursor-grabbing select-none" title="Geser untuk memutar model sirkuit 3D">
-        <canvas id="login-3d-canvas" class="w-full h-full block"></canvas>
-      </div>
-
-      <div class="relative z-10 pt-4 border-t border-white/10 text-[12px] text-slate-400">
-        Universitas Dian Nuswantoro — Roihan Syafiq Al-Aziz, A12.2025.07389
       </div>
     </div>
-
-    <div class="relative flex-1 flex flex-col justify-center items-center p-6 sm:p-10 bg-slate-50 dark:bg-[#0B1120]">
-      <button id="login-theme-btn" type="button" onclick="toggleTheme()" class="absolute top-5 right-5 p-2 rounded-lg bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors" title="Ganti Mode Gelap / Terang" aria-label="Ganti mode tampilan">
-        <span id="login-theme-icon"></span>
+    <div class="pt-1.5 space-y-0.5">
+      <button type="button" onclick="closeAvatarMenu(); confirmResetDemo();" class="w-full text-left px-3 py-2 rounded-xl text-[12.5px] font-medium hover:bg-black/[0.05] dark:hover:bg-white/10 transition-colors cursor-pointer">
+        Reset Data Demo
       </button>
+      <button type="button" onclick="closeAvatarMenu(); handleLogout();" class="w-full text-left px-3 py-2 rounded-xl text-[12.5px] font-semibold text-[#C22B2B] dark:text-[#FDA29B] hover:bg-rose-500/10 transition-colors cursor-pointer">
+        Keluar dari Akun
+      </button>
+    </div>
+  </div>
 
-      <div class="w-full max-w-[400px] bg-white dark:bg-[#111827] border border-slate-200/90 dark:border-slate-800 rounded-2xl p-7 sm:p-8 shadow-sm">
-        <div class="mb-6">
-          <h2 class="text-xl font-bold text-slate-900 dark:text-white tracking-tight">Masuk ke Akun</h2>
-          <p class="text-[13px] text-slate-500 dark:text-slate-400 mt-1">Gunakan username dan kata sandi petugas Toko Berkah.</p>
-        </div>
+  <!-- Area Khusus Cetak -->
+  <div id="print-area" class="hidden"></div>
 
-        <form id="login-form" onsubmit="handleLogin(event)" class="space-y-4">
+  <!-- ====================================================================== -->
+  <!-- HALAMAN LOGIN (UC-01) — Layout 2 Kartu Clean + Maskot Si Elco          -->
+  <!-- ====================================================================== -->
+  <div id="login-view" class="min-h-screen w-full p-4 sm:p-6 flex flex-col">
+    <div class="w-full max-w-[1360px] mx-auto flex-1 flex flex-col gap-4 sm:gap-5">
+
+      <!-- Top Header Bar Login -->
+      <header class="login-surface px-4 sm:px-5 py-3 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <svg class="tb-logo-mark w-9 h-9 flex-shrink-0" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <path d="M8 56L19 45" class="stroke-[#5F6560] dark:stroke-[#9FA8A2]" stroke-width="4.5" stroke-linecap="round"/>
+            <path d="M45 19L56 8" class="stroke-[#5F6560] dark:stroke-[#9FA8A2]" stroke-width="4.5" stroke-linecap="round"/>
+            <g transform="rotate(-45 32 32)">
+              <rect x="13" y="21" width="38" height="22" rx="10" class="fill-[#2D6A4F] dark:fill-[#3B8B66]"/>
+              <rect x="21" y="21" width="5.5" height="22" class="fill-white dark:fill-[#161C19]"/>
+              <rect x="30.5" y="21" width="5.5" height="22" fill="#D8C89E"/>
+              <rect x="39.5" y="21" width="5.5" height="22" fill="#A7E8C3"/>
+            </g>
+          </svg>
           <div>
-            <label for="login-username" class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5">Username</label>
-            <input id="login-username" type="text" autocomplete="username" placeholder="Masukkan username" class="erp-input" required />
+            <div class="text-[14.5px] font-bold tracking-tight leading-tight">Toko Berkah</div>
+            <div class="text-[11.5px] text-[#5F6560] dark:text-[#9FA8A2] leading-tight mt-0.5">Suku Cadang Elektronik, Bulakamba</div>
+          </div>
+        </div>
+        <button id="login-theme-btn" type="button" onclick="toggleTheme()" class="w-9 h-9 rounded-xl glass-surface-soft text-[#141615] dark:text-[#F3F5F2] hover:bg-white/80 dark:hover:bg-white/15 flex items-center justify-center transition-colors cursor-pointer" title="Ganti Mode Gelap / Terang" aria-label="Ganti tema">
+          <span id="login-theme-icon"></span>
+        </button>
+      </header>
+
+      <!-- Grid 2 Kartu Utama -->
+      <div class="flex-1 grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-5 items-stretch">
+
+        <!-- KARTU KIRI: Hero + Maskot Si Elco + Footer -->
+        <section class="login-surface p-7 sm:p-9 lg:p-10 flex flex-col justify-between">
+          <div>
+            <h1 class="text-[30px] sm:text-[34px] font-extrabold tracking-tight leading-[1.12]">
+              Sistem Pengelolaan<br />Barang &amp; Kasir
+            </h1>
+            <p class="mt-3 text-[13.5px] leading-relaxed text-[#5F6560] dark:text-[#9FA8A2] max-w-[440px]">
+              Kelola katalog suku cadang, pantau stok minimum, layani transaksi kasir, dan susun laporan keuangan harian dalam satu platform.
+            </p>
           </div>
 
-          <div>
-            <label for="login-password" class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5">Kata Sandi</label>
-            <div class="relative">
-              <input id="login-password" type="password" autocomplete="current-password" placeholder="Masukkan kata sandi" class="erp-input pr-10" required />
-              <button id="pwd-toggle-btn" type="button" onclick="togglePasswordVisibility()" class="absolute inset-y-0 right-0 px-3 flex items-center text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors" aria-label="Tampilkan kata sandi">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/><circle cx="12" cy="12" r="3"/></svg>
-              </button>
+          <!-- Area Maskot Interaktif (Otomatis Ikuti Waktu WIB, Tanpa Tombol Manual) -->
+          <div class="my-6 sm:my-8 flex flex-col items-center justify-center">
+            <div id="mascot-stage" class="mascot-stage relative w-[310px] sm:w-[348px] h-[272px] flex items-end justify-center select-none">
+
+              <!-- Balon Obrolan Liquid Glass (High Contrast) -->
+              <div id="mascot-bubble" class="mascot-bubble mascot-bubble-pop">
+                <div id="mascot-bubble-title" class="mascot-bubble-title">Halo, Pak!</div>
+                <div id="mascot-bubble-sub" class="mascot-bubble-sub">Cari apa hari ini?</div>
+                <span class="mascot-bubble-tail"></span>
+              </div>
+
+              <!-- Karakter SVG Si Elco 2.1 (Auto Siang Kerja / Malam Tidur Telentang) -->
+              <svg id="elco-svg" viewBox="0 0 280 248" class="w-[280px] h-[248px] overflow-visible" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Maskot Si Elco Kapasitor Toko Berkah">
+                <defs>
+                  <linearGradient id="elcoBodyGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stop-color="#6E7E86" />
+                    <stop offset="32%" stop-color="#A8B7BE" />
+                    <stop offset="68%" stop-color="#8F9FA6" />
+                    <stop offset="100%" stop-color="#5A6970" />
+                  </linearGradient>
+                  <linearGradient id="elcoCapGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#EEF0F2" />
+                    <stop offset="50%" stop-color="#D4D9DC" />
+                    <stop offset="100%" stop-color="#B8C0C4" />
+                  </linearGradient>
+                  <linearGradient id="elcoNightcapGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#2D373C" />
+                    <stop offset="100%" stop-color="#1B2226" />
+                  </linearGradient>
+                  <linearGradient id="elcoMoonGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#EDE5CB" />
+                    <stop offset="100%" stop-color="#CEC19B" />
+                  </linearGradient>
+                  <linearGradient id="elcoPillowGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                    <stop offset="0%" stop-color="#FFFFFF" />
+                    <stop offset="100%" stop-color="#DCE3DE" />
+                  </linearGradient>
+                  <linearGradient id="elcoBlanketGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#439670" />
+                    <stop offset="55%" stop-color="#2D6A4F" />
+                    <stop offset="100%" stop-color="#1F4B38" />
+                  </linearGradient>
+                </defs>
+
+                <!-- Properti Malam: Bulan Sabit, Bintang & Huruf Zzz -->
+                <g id="elco-night-props" class="elco-fade is-off">
+                  <g transform="translate(216, 26)">
+                    <path d="M12 0 A12 12 0 1 0 24 14 A9.5 9.5 0 1 1 12 0 Z" fill="url(#elcoMoonGrad)" opacity="0.95" />
+                  </g>
+                  <path class="twinkle-1" d="M196 20 L197.8 24.2 L202 26 L197.8 27.8 L196 32 L194.2 27.8 L190 26 L194.2 24.2 Z" fill="#E6DEC4" />
+                  <path class="twinkle-2" d="M244 60 L245.4 63.2 L248.6 64.6 L245.4 66 L244 69.2 L242.6 66 L239.4 64.6 L242.6 63.2 Z" fill="#C4D0CA" />
+                  <circle class="twinkle-3" cx="212" cy="54" r="2" fill="#E6DEC4" />
+
+                  <!-- Zzz Melayang di Atas Wajah Saat Rebahan Telentang -->
+                  <g id="elco-zzz" class="elco-fade is-off" font-family="Inter, sans-serif" font-weight="800">
+                    <text class="zzz-1 elco-zzz-text" x="148" y="120" font-size="13">z</text>
+                    <text class="zzz-2 elco-zzz-text" x="164" y="100" font-size="17">Z</text>
+                    <text class="zzz-3 elco-zzz-text" x="182" y="78" font-size="21">Z</text>
+                  </g>
+                </g>
+
+                <!-- Properti Siang / Mode Kerja: Cangkir Kopi Hangat -->
+                <g id="elco-day-props" class="elco-fade">
+                  <g transform="translate(52, 194)">
+                    <ellipse cx="14" cy="24" rx="14" ry="3.5" fill="#141615" opacity="0.14" />
+                    <path class="steam-1 elco-steam-path" d="M10 -1 C8 -5, 12 -8, 10 -12" stroke-width="1.8" stroke-linecap="round" fill="none" />
+                    <path class="steam-2 elco-steam-path" d="M17 -2 C15 -6, 19 -9, 17 -13" stroke-width="1.8" stroke-linecap="round" fill="none" />
+                    <path d="M23 6 C29 6, 29 17, 23 17" stroke="#E5E9E6" stroke-width="2.8" fill="none" stroke-linecap="round" />
+                    <path d="M3 4 L24 4 L22 20 C22 22.5, 20 23.5, 17 23.5 L10 23.5 C7 23.5, 5 22.5, 5 20 Z" fill="#FFFFFF" stroke="#D3D9D5" stroke-width="1" />
+                    <rect x="4.2" y="11" width="18.6" height="5" fill="#2D6A4F" opacity="0.92" />
+                    <ellipse cx="13.5" cy="4.2" rx="10.2" ry="2.6" fill="#6F4E37" />
+                  </g>
+                </g>
+
+                <!-- Bayangan Lantai -->
+                <ellipse id="elco-shadow" cx="140" cy="222" rx="50" ry="8.5" fill="#141615" opacity="0.16" />
+
+                <!-- Bantal Empuk di Belakang Kepala Saat Tidur Telentang -->
+                <g id="elco-pillow" class="elco-fade elco-pillow-layer is-off">
+                  <ellipse cx="66" cy="221" rx="44" ry="5.5" fill="#141615" opacity="0.16" />
+                  <rect x="22" y="178" width="84" height="42" rx="20" fill="url(#elcoPillowGrad)" stroke="#C8D2CC" stroke-width="1" />
+                  <path d="M36 190 C54 196, 76 196, 94 190" stroke="#B6C1BB" stroke-width="1.4" stroke-linecap="round" fill="none" opacity="0.7" />
+                </g>
+
+                <!-- Pose Wrapper: Berdiri Tegak <-> Rebahan Telentang -->
+                <g id="elco-pose">
+                  <!-- Karakter Utama Si Elco -->
+                  <g id="elco-character">
+
+                    <!-- Kaki & Sepatu Sneakers Imut -->
+                    <g id="elco-legs">
+                      <path d="M124 186 L124 212" class="elco-limb-stroke" stroke-width="6" stroke-linecap="round" />
+                      <g transform="translate(112, 209)">
+                        <path d="M2 8 C2 2, 7 0, 14 0 C19 0, 21 3, 21 8 Z" class="elco-shoe-fill" />
+                        <path d="M0 7.5 L22 7.5 C22 10.5, 20 12, 16 12 L5 12 C2 12, 0 10.5, 0 7.5 Z" class="elco-sole-fill" />
+                        <rect x="5" y="4.5" width="9" height="2" rx="1" fill="#2D6A4F" />
+                      </g>
+                      <path d="M156 186 L156 212" class="elco-limb-stroke" stroke-width="6" stroke-linecap="round" />
+                      <g transform="translate(147, 209)">
+                        <path d="M2 8 C2 2, 7 0, 14 0 C19 0, 21 3, 21 8 Z" class="elco-shoe-fill" />
+                        <path d="M0 7.5 L22 7.5 C22 10.5, 20 12, 16 12 L5 12 C2 12, 0 10.5, 0 7.5 Z" class="elco-sole-fill" />
+                        <rect x="8" y="4.5" width="9" height="2" rx="1" fill="#2D6A4F" />
+                      </g>
+                    </g>
+
+                    <!-- Tangan Kiri (Pegang Clipboard Mini saat Mode Kerja) -->
+                    <g id="elco-arm-left" class="elco-fade">
+                      <path d="M98 138 C78 142, 71 157, 74 170" class="elco-limb-stroke" stroke-width="5" stroke-linecap="round" fill="none" />
+                      <g id="elco-clipboard" class="elco-fade" transform="translate(56, 150) rotate(-14)">
+                        <rect x="0" y="3" width="22" height="27" rx="3.5" fill="#FFFFFF" stroke="#B6BFC0" stroke-width="1.2" />
+                        <rect x="6" y="0" width="10" height="5" rx="2" fill="#2D6A4F" />
+                        <line x1="4.5" y1="11" x2="17" y2="11" stroke="#7B8C84" stroke-width="2" stroke-linecap="round" />
+                        <line x1="4.5" y1="16.5" x2="15" y2="16.5" stroke="#CBD5D0" stroke-width="2" stroke-linecap="round" />
+                        <line x1="4.5" y1="22" x2="12" y2="22" stroke="#52B788" stroke-width="2" stroke-linecap="round" />
+                      </g>
+                      <circle cx="74" cy="171" r="6.8" fill="#F5DFAC" stroke="#D5BC80" stroke-width="1.2" />
+                    </g>
+
+                    <!-- Tangan Kanan (Melambai Ramah) -->
+                    <g id="elco-arm-right" class="elco-fade">
+                      <path d="M182 134 C203 131, 211 114, 207 96" class="elco-limb-stroke" stroke-width="5" stroke-linecap="round" fill="none" />
+                      <circle cx="207" cy="94" r="6.8" fill="#F5DFAC" stroke="#D5BC80" stroke-width="1.2" />
+                    </g>
+
+                    <!-- Garis Gerak Lambai -->
+                    <g id="elco-wave-lines" class="elco-fade" stroke="#8C9690" stroke-width="2.2" stroke-linecap="round" fill="none">
+                      <path d="M219 84 C223 90, 223 99, 219 105" />
+                      <path d="M226 79 C232 89, 232 101, 226 110" opacity="0.65" />
+                    </g>
+
+                    <!-- Tangan Mode Tidur (Rileks di Samping Badan) -->
+                    <g id="elco-arms-sleep" class="elco-fade is-off">
+                      <path d="M98 140 C86 150, 86 164, 93 172" class="elco-limb-stroke" stroke-width="5" stroke-linecap="round" fill="none" />
+                      <circle cx="94" cy="173" r="6.4" fill="#F5DFAC" stroke="#D5BC80" stroke-width="1.2" />
+                      <path d="M182 140 C194 150, 194 164, 187 172" class="elco-limb-stroke" stroke-width="5" stroke-linecap="round" fill="none" />
+                      <circle cx="186" cy="173" r="6.4" fill="#F5DFAC" stroke="#D5BC80" stroke-width="1.2" />
+                    </g>
+
+                    <!-- Tangan Mode Nguap / Ngulet ke Atas -->
+                    <g id="elco-arms-yawn" class="elco-fade is-off">
+                      <g id="elco-yawn-arm-l">
+                        <path d="M98 128 C78 118, 69 96, 73 74" class="elco-limb-stroke" stroke-width="5.2" stroke-linecap="round" fill="none" />
+                        <circle cx="73" cy="72" r="7.2" fill="#F5DFAC" stroke="#D5BC80" stroke-width="1.2" />
+                      </g>
+                      <g id="elco-yawn-arm-r">
+                        <path d="M182 128 C202 118, 211 96, 207 74" class="elco-limb-stroke" stroke-width="5.2" stroke-linecap="round" fill="none" />
+                        <circle cx="207" cy="72" r="7.2" fill="#F5DFAC" stroke="#D5BC80" stroke-width="1.2" />
+                      </g>
+                    </g>
+
+                    <!-- Badan Silinder Kapasitor 3D Halus -->
+                    <path d="M97 88 L97 178 C97 193, 183 193, 183 178 L183 88 Z" fill="url(#elcoBodyGrad)" stroke="rgba(255,255,255,0.28)" stroke-width="1" />
+
+                    <!-- Pita Polaritas Negatif Kiri -->
+                    <path d="M97 88 L97 178 C97 183, 106 187, 113 189 L113 96 C106 94, 97 91, 97 88 Z" fill="#FFFFFF" opacity="0.14" />
+                    <rect x="97.5" y="112" width="10" height="3" rx="1.5" fill="#FFFFFF" opacity="0.80" />
+                    <rect x="97.5" y="137" width="10" height="3" rx="1.5" fill="#FFFFFF" opacity="0.80" />
+                    <rect x="97.5" y="161" width="10" height="3" rx="1.5" fill="#FFFFFF" opacity="0.80" />
+
+                    <!-- Kilau Kaca Halus di Badan -->
+                    <rect x="116" y="106" width="5.5" height="68" rx="2.8" fill="#FFFFFF" opacity="0.22" />
+                    <rect x="124" y="112" width="2.4" height="44" rx="1.2" fill="#FFFFFF" opacity="0.15" />
+
+                    <!-- Stamp Kapasitas Kecil -->
+                    <text x="163" y="113" font-family="IBM Plex Mono, monospace" font-size="8.2" font-weight="600" fill="#FFFFFF" opacity="0.62" text-anchor="middle">35µF</text>
+
+                    <!-- Lampu LED Standby Mini -->
+                    <circle id="elco-led-dot" cx="171" cy="172" r="3.4" fill="#52B788" />
+                    <circle cx="171" cy="172" r="5.5" fill="#52B788" opacity="0.22" />
+
+                    <!-- Dasi / Badge Kerja Emerald (Muncul di Mode Kerja Siang) -->
+                    <g id="elco-work-badge" class="elco-fade" transform="translate(140, 173)">
+                      <path d="M-8 -4 L0 0 L-8 4 Z" fill="#2D6A4F" />
+                      <path d="M8 -4 L0 0 L8 4 Z" fill="#2D6A4F" />
+                      <circle cx="0" cy="0" r="2.7" fill="#74C69D" />
+                    </g>
+
+                    <!-- Tutup Atas Aluminium Berpola K-Vent (Area Elus Kepala) -->
+                    <g id="elco-head-hit" style="cursor: grab;">
+                      <ellipse cx="140" cy="88" rx="43" ry="16" fill="url(#elcoCapGrad)" stroke="rgba(255,255,255,0.6)" stroke-width="1" />
+                      <ellipse cx="140" cy="88" rx="31" ry="10.8" fill="none" stroke="#9EA6B8" stroke-width="1.2" opacity="0.7" />
+                      <line x1="120" y1="81" x2="160" y2="95" stroke="#8C95A8" stroke-width="1.3" opacity="0.65" />
+                      <line x1="160" y1="81" x2="120" y2="95" stroke="#8C95A8" stroke-width="1.3" opacity="0.65" />
+                    </g>
+
+                    <!-- Antena Pin Terminal Hijau (Mode Siang) -->
+                    <g id="elco-antenna-hit" class="elco-fade" style="cursor: pointer;">
+                      <line x1="140" y1="86" x2="140" y2="54" stroke="#2D6A4F" stroke-width="4" stroke-linecap="round" />
+                      <circle id="elco-antenna-glow" cx="140" cy="50" r="10.5" fill="#52B788" opacity="0.22" />
+                      <circle id="elco-antenna-tip" cx="140" cy="50" r="6.2" fill="#2D6A4F" stroke="#A7E8C3" stroke-width="1.2" />
+                      <circle cx="140" cy="50" r="15" fill="transparent" />
+                    </g>
+
+                    <!-- Kupluk Tidur Bintang Rapi (Mode Malam) -->
+                    <g id="elco-nightcap" class="elco-fade is-off" style="cursor: pointer;">
+                      <path d="M97 86 C97 56, 118 39, 145 41 C163 42, 179 56, 183 86 C168 78, 112 78, 97 86 Z" fill="url(#elcoNightcapGrad)" />
+                      <circle cx="122" cy="60" r="2.2" fill="#E6DEC4" opacity="0.90" />
+                      <path d="M148 52 L149.3 55.2 L152.5 56.5 L149.3 57.8 L148 61 L146.7 57.8 L143.5 56.5 L146.7 55.2 Z" fill="#E6DEC4" opacity="0.94" />
+                      <circle cx="164" cy="67" r="1.8" fill="#C4D0CA" opacity="0.88" />
+                      <path d="M93 86 C108 100, 172 100, 187 86 C189 79, 183 74, 176 76 C158 84, 122 84, 104 76 C97 74, 91 79, 93 86 Z" fill="#F3F5F2" stroke="#D1D8D3" stroke-width="1" />
+                      <circle cx="140" cy="36" r="8.2" fill="#F8FAF8" stroke="#CFD6D1" stroke-width="1" />
+                    </g>
+
+                    <!-- Wajah Interaktif Si Elco -->
+                    <g id="elco-face">
+                      <ellipse id="elco-blush-l" cx="115" cy="146" rx="7" ry="4" fill="#E2A4B0" opacity="0.62" />
+                      <ellipse id="elco-blush-r" cx="165" cy="146" rx="7" ry="4" fill="#E2A4B0" opacity="0.62" />
+
+                      <!-- 1. Mata Normal (Double Catchlight + Smooth Lerp Cursor Tracking) -->
+                      <g id="elco-eyes-normal" class="elco-eye-fade">
+                        <g transform="translate(125, 132)">
+                          <ellipse cx="0" cy="0" rx="7.2" ry="8" fill="#141615" />
+                          <circle id="elco-pupil-l" cx="0" cy="-0.8" r="2.7" fill="#FFFFFF" />
+                          <circle id="elco-spark-l" cx="-2.1" cy="2.6" r="1.15" fill="#FFFFFF" opacity="0.82" />
+                        </g>
+                        <g transform="translate(155, 132)">
+                          <ellipse cx="0" cy="0" rx="7.2" ry="8" fill="#141615" />
+                          <circle id="elco-pupil-r" cx="0" cy="-0.8" r="2.7" fill="#FFFFFF" />
+                          <circle id="elco-spark-r" cx="-2.1" cy="2.6" r="1.15" fill="#FFFFFF" opacity="0.82" />
+                        </g>
+                      </g>
+
+                      <!-- 2. Mata Kedip Alami -->
+                      <g id="elco-eyes-blink" class="elco-eye-fade is-off" stroke="#141615" stroke-width="3.4" stroke-linecap="round" fill="none">
+                        <path d="M118 133 Q125 135 132 133" />
+                        <path d="M148 133 Q155 135 162 133" />
+                      </g>
+
+                      <!-- 3. Mata Tidur Pulas (u u) -->
+                      <g id="elco-eyes-sleep" class="elco-eye-fade is-off" stroke="#141615" stroke-width="3.5" stroke-linecap="round" fill="none">
+                        <path d="M118 132 Q125 139 132 132" />
+                        <path d="M148 132 Q155 139 162 132" />
+                      </g>
+
+                      <!-- 4. Mata Ngantuk / Baru Bangun (- -) -->
+                      <g id="elco-eyes-drowsy" class="elco-eye-fade is-off">
+                        <path d="M118 132 L132 132" stroke="#141615" stroke-width="3.6" stroke-linecap="round" />
+                        <ellipse cx="125" cy="135" rx="5.2" ry="3.2" fill="#141615" />
+                        <circle cx="126.5" cy="134.5" r="1.2" fill="#FFFFFF" />
+                        <path d="M148 132 L162 132" stroke="#141615" stroke-width="3.6" stroke-linecap="round" />
+                        <ellipse cx="155" cy="135" rx="5.2" ry="3.2" fill="#141615" />
+                        <circle cx="156.5" cy="134.5" r="1.2" fill="#FFFFFF" />
+                      </g>
+
+                      <!-- 5. Mata Squeezed Nguap (> <) -->
+                      <g id="elco-eyes-yawn" class="elco-eye-fade is-off" stroke="#141615" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" fill="none">
+                        <path d="M119 127 L130 132 L119 137" />
+                        <path d="M161 127 L150 132 L161 137" />
+                      </g>
+
+                      <!-- 6. Mata Bahagia (^ ^) -->
+                      <g id="elco-eyes-happy" class="elco-eye-fade is-off" stroke="#141615" stroke-width="3.6" stroke-linecap="round" fill="none">
+                        <path d="M118 135 Q125 124 132 135" />
+                        <path d="M148 135 Q155 124 162 135" />
+                      </g>
+
+                      <!-- 7. Mata Kaget (O O) -->
+                      <g id="elco-eyes-wow" class="elco-eye-fade is-off">
+                        <circle cx="125" cy="132" r="8" fill="#FFFFFF" stroke="#141615" stroke-width="3" />
+                        <circle cx="125" cy="132" r="3.2" fill="#141615" />
+                        <circle cx="155" cy="132" r="8" fill="#FFFFFF" stroke="#141615" stroke-width="3" />
+                        <circle cx="155" cy="132" r="3.2" fill="#141615" />
+                      </g>
+
+                      <!-- Variasi Mulut -->
+                      <path id="elco-mouth-smile" class="elco-eye-fade" d="M131 148 Q140 157 149 148" stroke="#141615" stroke-width="3.4" stroke-linecap="round" fill="none" />
+                      <circle id="elco-mouth-sleep" class="elco-eye-fade is-off" cx="140" cy="150" r="3.2" fill="#141615" opacity="0.88" />
+                      <path id="elco-mouth-drowsy" class="elco-eye-fade is-off" d="M135 151 Q140 148.5 145 151" stroke="#141615" stroke-width="3" stroke-linecap="round" fill="none" />
+                      <g id="elco-mouth-yawn" class="elco-eye-fade is-off">
+                        <ellipse cx="140" cy="153" rx="8.2" ry="10.2" fill="#38282E" stroke="#141615" stroke-width="2" />
+                        <ellipse cx="140" cy="159.5" rx="5.2" ry="3.2" fill="#DF9AA8" />
+                      </g>
+                      <ellipse id="elco-mouth-wow" class="elco-eye-fade is-off" cx="140" cy="151" rx="4.6" ry="6.2" fill="#141615" />
+                      <g id="elco-mouth-laugh" class="elco-eye-fade is-off">
+                        <path d="M129 147 Q140 163 151 147 Z" fill="#141615" />
+                        <ellipse cx="140" cy="153.5" rx="4.6" ry="2.6" fill="#DF9AA8" />
+                      </g>
+                    </g>
+
+                    <!-- Tangan Tutup Mata Malu-Malu (Saat Ketik Kata Sandi) -->
+                    <g id="elco-shy-hands" class="elco-fade is-off">
+                      <path d="M97 139 C103 124, 115 124, 124 132" class="elco-limb-stroke" stroke-width="5" stroke-linecap="round" fill="none" />
+                      <circle cx="125" cy="132" r="9.6" fill="#F5DFAC" stroke="#D5BC80" stroke-width="1.2" />
+                      <g id="elco-shy-right-wrap" class="elco-fade">
+                        <path d="M183 139 C177 124, 165 124, 156 132" class="elco-limb-stroke" stroke-width="5" stroke-linecap="round" fill="none" />
+                        <circle cx="155" cy="132" r="9.6" fill="#F5DFAC" stroke="#D5BC80" stroke-width="1.2" />
+                      </g>
+                    </g>
+                  </g>
+                </g>
+
+                <!-- Selimut Emerald Hangat (Menyelimuti Bagian Perut Saat Telentang) -->
+                <g id="elco-blanket" class="elco-fade elco-blanket-layer is-off">
+                  <path d="M161 131 C174 128, 198 131, 206 144 C211 162, 211 200, 206 218 C196 221, 174 221, 159 218 C156 196, 156 154, 161 131 Z" fill="url(#elcoBlanketGrad)" stroke="rgba(255,255,255,0.22)" stroke-width="1" />
+                  <path d="M159 131 C166 129, 171 132, 172 140 C173 162, 173 196, 171 218 C166 220, 160 220, 157 217 C154 195, 154 154, 159 131 Z" fill="#DFF0E6" stroke="#B7DBC6" stroke-width="0.9" />
+                  <path d="M181 142 C183 158, 183 188, 181 208" stroke="rgba(255,255,255,0.22)" stroke-width="1.4" stroke-dasharray="3 4" fill="none" stroke-linecap="round" />
+                  <path d="M194 146 C196 162, 196 186, 194 204" stroke="rgba(255,255,255,0.16)" stroke-width="1.4" stroke-dasharray="3 4" fill="none" stroke-linecap="round" />
+                </g>
+              </svg>
             </div>
           </div>
 
-          <div id="login-error" class="hidden text-xs font-medium text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-500/10 border border-rose-200 dark:border-rose-500/20 rounded-lg px-3 py-2.5"></div>
+          <div class="pt-4 border-t border-black/[0.06] dark:border-white/[0.08] text-[12px] text-[#5F6560] dark:text-[#9FA8A2]">
+            Universitas Dian Nuswantoro — Roihan Syafiq Al-Aziz, A12.2025.07389
+          </div>
+        </section>
 
-          <button type="submit" class="w-full py-2.5 px-4 rounded-lg bg-slate-900 hover:bg-slate-800 dark:bg-blue-600 dark:hover:bg-blue-500 text-white text-sm font-semibold transition-colors shadow-sm">
-            Masuk
-          </button>
-        </form>
+        <!-- KARTU KANAN: Form Login + Akun Demo Cepat Proporsional -->
+        <section class="login-surface p-7 sm:p-9 lg:p-10 flex flex-col justify-center">
+          <div class="w-full max-w-[410px] mx-auto">
+            <h2 class="text-[26px] font-extrabold tracking-tight leading-tight">Masuk ke akun</h2>
+            <p class="mt-2 text-[13.5px] text-[#5F6560] dark:text-[#9FA8A2]">
+              Gunakan username dan kata sandi petugas Toko Berkah.
+            </p>
 
-        <div class="mt-6 pt-5 border-t border-slate-100 dark:border-slate-800">
-          <div class="flex items-center justify-between mb-2.5">
-            <span class="text-[11.5px] font-medium text-slate-500 dark:text-slate-400">Akun demo cepat</span>
-            <button type="button" onclick="confirmResetDemo()" class="text-[11.5px] font-medium text-blue-600 dark:text-blue-400 hover:underline">Reset data</button>
+            <form id="login-form" onsubmit="handleLogin(event)" class="mt-6 space-y-4">
+              <div>
+                <label for="login-username" class="block text-[12.5px] font-semibold mb-1.5">Username</label>
+                <input id="login-username" type="text" autocomplete="username" placeholder="Masukkan username" value="pemilik" class="login-field" required />
+              </div>
+
+              <div>
+                <label for="login-password" class="block text-[12.5px] font-semibold mb-1.5">Kata sandi</label>
+                <div class="relative">
+                  <input id="login-password" type="password" autocomplete="current-password" placeholder="Masukkan kata sandi" class="login-field pr-11" required />
+                  <button id="pwd-toggle-btn" type="button" onclick="togglePasswordVisibility()" class="absolute inset-y-0 right-0 px-3.5 flex items-center text-[#5F6560] hover:text-[#141615] dark:hover:text-white transition-colors cursor-pointer" aria-label="Tampilkan kata sandi">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/><circle cx="12" cy="12" r="3"/></svg>
+                  </button>
+                </div>
+              </div>
+
+              <div id="login-error" class="hidden text-xs font-semibold text-[#B42318] dark:text-[#FDA29B] bg-[#FEE4E2]/90 dark:bg-rose-500/15 border border-[#FECDCA] dark:border-rose-500/25 rounded-xl px-3.5 py-2.5"></div>
+
+              <button type="submit" class="w-full py-3.5 px-4 rounded-[15px] btn-obsidian text-[14px] font-bold cursor-pointer">
+                Masuk
+              </button>
+            </form>
+
+            <!-- Akun Demo Cepat (Sejajar Penuh 4 Kolom Proporsional) -->
+            <div class="mt-6 pt-5 border-t border-black/[0.06] dark:border-white/[0.08]">
+              <div class="text-[12px] font-bold mb-3">Akun demo cepat</div>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2" id="demo-chips">
+                <button type="button" data-demo="pemilik" onclick="fillDemo('pemilik','pemilik123', this)" class="demo-chip w-full px-2 py-2 rounded-full text-[12.5px] font-semibold text-center btn-obsidian transition-all cursor-pointer">Pemilik</button>
+                <button type="button" data-demo="inventaris" onclick="fillDemo('inventaris','inv123', this)" class="demo-chip w-full px-2 py-2 rounded-full text-[12.5px] font-semibold text-center glass-surface-soft text-[#141615] dark:text-[#E8ECE9] hover:bg-white/80 dark:hover:bg-white/15 transition-all cursor-pointer">Inventaris</button>
+                <button type="button" data-demo="kasir" onclick="fillDemo('kasir','kasir123', this)" class="demo-chip w-full px-2 py-2 rounded-full text-[12.5px] font-semibold text-center glass-surface-soft text-[#141615] dark:text-[#E8ECE9] hover:bg-white/80 dark:hover:bg-white/15 transition-all cursor-pointer">Kasir</button>
+                <button type="button" data-demo="keuangan" onclick="fillDemo('keuangan','keu123', this)" class="demo-chip w-full px-2 py-2 rounded-full text-[12.5px] font-semibold text-center glass-surface-soft text-[#141615] dark:text-[#E8ECE9] hover:bg-white/80 dark:hover:bg-white/15 transition-all cursor-pointer">Keuangan</button>
+              </div>
+
+              <!-- Tautan Uji Akun Nonaktif & Reset Data (Transparan Tanpa Box) -->
+              <div class="mt-4 flex flex-wrap items-center justify-between gap-2 px-1 text-[12px] text-[#5F6560] dark:text-[#9FA8A2]">
+                <div>
+                  Uji akun nonaktif:
+                  <button type="button" onclick="fillDemo('kasir_lama','lama123', null)" class="ml-0.5 text-[#C22B2B] dark:text-[#FDA29B] font-semibold underline underline-offset-2 hover:opacity-80 transition-opacity cursor-pointer">kasir_lama</button>
+                </div>
+                <button type="button" onclick="confirmResetDemo()" class="font-semibold underline underline-offset-2 text-[#5F6560] dark:text-[#9FA8A2] hover:text-[#2D6A4F] dark:hover:text-[#74C69D] transition-colors cursor-pointer">Reset data</button>
+              </div>
+            </div>
           </div>
-          <div class="flex flex-wrap gap-1.5" id="demo-chips">
-            <button type="button" data-demo="pemilik" onclick="fillDemo('pemilik','pemilik123', this)" title="pemilik / pemilik123" class="demo-chip px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800/80 text-slate-700 dark:text-slate-300 hover:bg-blue-50 hover:text-blue-700 dark:hover:bg-blue-500/15 dark:hover:text-blue-300 transition-colors">Pemilik</button>
-            <button type="button" data-demo="inventaris" onclick="fillDemo('inventaris','inv123', this)" title="inventaris / inv123" class="demo-chip px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800/80 text-slate-700 dark:text-slate-300 hover:bg-blue-50 hover:text-blue-700 dark:hover:bg-blue-500/15 dark:hover:text-blue-300 transition-colors">Inventaris</button>
-            <button type="button" data-demo="kasir" onclick="fillDemo('kasir','kasir123', this)" title="kasir / kasir123" class="demo-chip px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800/80 text-slate-700 dark:text-slate-300 hover:bg-blue-50 hover:text-blue-700 dark:hover:bg-blue-500/15 dark:hover:text-blue-300 transition-colors">Kasir</button>
-            <button type="button" data-demo="keuangan" onclick="fillDemo('keuangan','keu123', this)" title="keuangan / keu123" class="demo-chip px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800/80 text-slate-700 dark:text-slate-300 hover:bg-blue-50 hover:text-blue-700 dark:hover:bg-blue-500/15 dark:hover:text-blue-300 transition-colors">Keuangan</button>
-          </div>
-          <div class="mt-2.5 text-[11.5px] text-slate-400 dark:text-slate-500">
-            Uji akun nonaktif:
-            <button type="button" onclick="fillDemo('kasir_lama','lama123', null)" class="text-rose-600 dark:text-rose-400 hover:underline font-medium">kasir_lama</button>
-          </div>
-        </div>
+        </section>
+
       </div>
     </div>
   </div>
 
-  <!-- WORKSPACE APLIKASI -->
-  <div id="app-view" class="hidden min-h-screen w-full flex bg-[#F8FAFC] dark:bg-[#0B1120]">
-    <div id="sidebar-backdrop" onclick="toggleMobileSidebar(false)" class="hidden fixed inset-0 z-30 bg-slate-950/45 lg:hidden"></div>
+  <!-- ====================================================================== -->
+  <!-- WORKSPACE UTAMA APLIKASI (GAYA RETAILIQ V2 × LIQUID GLASS)             -->
+  <!-- ====================================================================== -->
+  <div id="app-view" class="hidden min-h-screen flex flex-col">
+    <header class="no-print sticky top-0 z-30 w-full max-w-[1440px] mx-auto px-4 sm:px-6 pt-3 sm:pt-4 pb-2">
+      <div class="glass-nav-shell rounded-[24px] px-3 sm:px-4 py-2 sm:py-2.5">
+        <div class="flex items-center justify-between gap-3">
+          <!-- Kiri: Logo Toko Berkah -->
+          <button type="button" onclick="navigateTo(ROLE_META[currentUser.role].defaultPage)" class="flex items-center gap-2.5 flex-shrink-0 cursor-pointer">
+            <svg class="tb-logo-mark w-9 h-9 flex-shrink-0" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <path d="M8 56L19 45" class="stroke-[#5F6560] dark:stroke-[#9FA8A2]" stroke-width="4.5" stroke-linecap="round"/>
+              <path d="M45 19L56 8" class="stroke-[#5F6560] dark:stroke-[#9FA8A2]" stroke-width="4.5" stroke-linecap="round"/>
+              <g transform="rotate(-45 32 32)">
+                <rect x="13" y="21" width="38" height="22" rx="10" class="fill-[#2D6A4F] dark:fill-[#3B8B66]"/>
+                <rect x="21" y="21" width="5.5" height="22" class="fill-white dark:fill-[#161C19]"/>
+                <rect x="30.5" y="21" width="5.5" height="22" fill="#D8C89E"/>
+                <rect x="39.5" y="21" width="5.5" height="22" fill="#A7E8C3"/>
+              </g>
+            </svg>
+            <span class="text-[15.5px] font-bold tracking-tight hidden sm:inline">Toko Berkah</span>
+          </button>
 
-    <aside id="app-sidebar" class="fixed lg:sticky top-0 left-0 z-40 h-screen w-[256px] flex-shrink-0 bg-white dark:bg-[#0F172A] border-r border-slate-200/80 dark:border-slate-800/80 flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200">
-      <div class="h-16 px-5 flex items-center justify-between border-b border-slate-100 dark:border-slate-800/80">
-        <div class="flex items-center gap-3 min-w-0">
-          <svg class="w-7 h-7 flex-shrink-0" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-            <path d="M5 31L11.5 24.5" stroke="#64748B" stroke-width="2.2" stroke-linecap="round"/>
-            <path d="M24.5 11.5L31 5" stroke="#64748B" stroke-width="2.2" stroke-linecap="round"/>
-            <g transform="rotate(-45 18 18)">
-              <rect x="8.5" y="13" width="19" height="10" rx="5" class="fill-slate-100 dark:fill-slate-800 stroke-slate-800 dark:stroke-slate-200" stroke-width="1.8"/>
-              <line x1="13.5" y1="13.8" x2="13.5" y2="22.2" stroke="#2563EB" stroke-width="2.2"/>
-              <line x1="17.8" y1="13.8" x2="17.8" y2="22.2" stroke="#D97706" stroke-width="2.2"/>
-              <line x1="22.2" y1="13.8" x2="22.2" y2="22.2" stroke="#2563EB" stroke-width="1.8"/>
-            </g>
-          </svg>
-          <div class="min-w-0">
-            <div class="text-[14px] font-bold tracking-tight text-slate-900 dark:text-white leading-tight truncate">TOKO BERKAH</div>
-            <div class="text-[11px] text-slate-500 dark:text-slate-400 leading-tight truncate">Bulakamba, Brebes</div>
+          <!-- Tengah: Pill Navigation (Desktop) -->
+          <nav id="top-nav-desktop" class="hidden md:flex relative items-center gap-1 p-1 rounded-full bg-black/[0.04] dark:bg-white/[0.06] border border-white/50 dark:border-white/[0.07] overflow-x-auto no-scrollbar"></nav>
+
+          <!-- Kanan: Tanggal, CTA + Transaksi Baru, Tema, Avatar Dropdown -->
+          <div class="flex items-center gap-2 sm:gap-2.5 flex-shrink-0">
+            <span id="topbar-date" class="hidden lg:inline-block text-[12.5px] font-medium text-[#5F6560] dark:text-[#9FA8A2] tabular-nums pr-1"></span>
+
+            <button id="topbar-new-trx-btn" type="button" onclick="navigateTo('pos')" class="hidden sm:inline-flex items-center gap-1.5 px-4 py-2 text-[12.5px] btn-obsidian whitespace-nowrap">
+              <span class="text-[14px] leading-none">+</span>
+              <span>Transaksi Baru</span>
+            </button>
+
+            <button type="button" onclick="toggleTheme()" class="p-2 rounded-full text-[#5F6560] hover:text-[#141615] dark:hover:text-white hover:bg-white/60 dark:hover:bg-white/10 transition-colors cursor-pointer" title="Ganti Mode Gelap / Terang" aria-label="Ganti tema">
+              <span id="app-theme-icon"></span>
+            </button>
+
+            <!-- Avatar Dropdown Trigger (Menu dipindahkan ke root body untuk blur murni) -->
+            <div class="relative">
+              <button id="avatar-menu-btn" type="button" onclick="toggleAvatarMenu(event)" class="w-9 h-9 rounded-full bg-[#2D6A4F] hover:bg-[#23543E] text-white flex items-center justify-center transition-colors shadow-sm cursor-pointer" title="Profil & Akun" aria-label="Profil & Akun">
+                <span id="user-avatar-icon" class="inline-flex items-center justify-center">
+                  <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <circle cx="12" cy="8.2" r="3.8"/>
+                    <path d="M4.6 19.35c0-3.45 3.3-5.85 7.4-5.85s7.4 2.4 7.4 5.85c0 .58-.47 1.05-1.05 1.05H5.65c-.58 0-1.05-.47-1.05-1.05z"/>
+                  </svg>
+                </span>
+              </button>
+            </div>
           </div>
         </div>
-        <button type="button" onclick="toggleMobileSidebar(false)" class="lg:hidden p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
-        </button>
+
+        <!-- Navigasi Mobile (Scroll Horizontal) -->
+        <nav id="top-nav-mobile" class="md:hidden relative mt-2 flex items-center gap-1 p-1 rounded-full bg-black/[0.04] dark:bg-white/[0.06] border border-white/50 dark:border-white/[0.07] overflow-x-auto no-scrollbar"></nav>
       </div>
+    </header>
 
-      <nav id="sidebar-nav" class="flex-1 p-3 space-y-1 overflow-y-auto"></nav>
-
-      <div class="p-3.5 border-t border-slate-100 dark:border-slate-800/80 space-y-3">
-        <div class="flex items-center gap-2.5 px-1">
-          <div id="user-avatar" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 flex items-center justify-center flex-shrink-0"></div>
-          <div class="min-w-0 flex-1">
-            <div id="user-fullname" class="text-[13px] font-semibold text-slate-900 dark:text-slate-100 truncate">Nama Pengguna</div>
-            <div id="user-role-label" class="text-[11.5px] text-slate-500 dark:text-slate-400 truncate">Peran</div>
-          </div>
-        </div>
-        <div class="grid grid-cols-2 gap-1.5">
-          <button type="button" onclick="confirmResetDemo()" class="px-2.5 py-1.5 rounded-lg text-xs font-medium border border-slate-200 dark:border-slate-700/80 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
-            Reset Demo
-          </button>
-          <button type="button" onclick="handleLogout()" class="px-2.5 py-1.5 rounded-lg text-xs font-medium border border-slate-200 dark:border-slate-700/80 text-slate-700 dark:text-slate-200 hover:bg-rose-50 hover:text-rose-600 hover:border-rose-200 dark:hover:bg-rose-500/10 dark:hover:text-rose-400 dark:hover:border-rose-500/20 transition-colors">
-            Keluar
-          </button>
-        </div>
-      </div>
-    </aside>
-
-    <div class="flex-1 flex flex-col min-w-0">
-      <header class="sticky top-0 z-20 h-16 px-4 sm:px-7 bg-white/90 dark:bg-[#0B1120]/90 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800/80 flex items-center justify-between gap-3">
-        <div class="flex items-center gap-3 min-w-0">
-          <button type="button" onclick="toggleMobileSidebar(true)" class="lg:hidden p-2 -ml-1 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800" aria-label="Buka menu">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
-          </button>
-          <div class="min-w-0">
-            <h1 id="page-title" class="text-[15.5px] sm:text-[17px] font-semibold text-slate-900 dark:text-white tracking-tight truncate">Dashboard Ringkasan</h1>
-            <p id="page-subtitle" class="text-[12px] text-slate-500 dark:text-slate-400 truncate hidden sm:block">Ringkasan kinerja penjualan, persediaan, dan operasional toko</p>
-          </div>
-        </div>
-
-        <div class="flex items-center gap-2 flex-shrink-0">
-          <button id="topbar-stock-pill" type="button" onclick="handleStockPillClick()" class="hidden stock-alert-pill">
-            <span class="stock-alert-dot"></span>
-            <span id="topbar-stock-text">0 stok menipis</span>
-          </button>
-
-          <div id="topbar-date" class="hidden md:inline-flex items-center px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800/80 text-slate-600 dark:text-slate-300 tabular-nums"></div>
-
-          <button type="button" onclick="toggleTheme()" class="p-2 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111827] text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors" title="Ganti Mode Gelap / Terang" aria-label="Ganti tema">
-            <span id="app-theme-icon"></span>
-          </button>
-        </div>
-      </header>
-
-      <main id="main-content" class="flex-1 p-4 sm:p-6 lg:p-7 max-w-[1440px] w-full mx-auto"></main>
-    </div>
+    <!-- Konten Utama -->
+    <main id="main-content" class="flex-1 w-full max-w-[1440px] mx-auto px-4 sm:px-6 pb-8 pt-2"></main>
   </div>
 
-  <script src="app.js"></script>
+  <!-- ====================================================================== -->
+  <!-- LOGIKA APLIKASI UTAMA (JAVASCRIPT)                                     -->
+  <!-- ====================================================================== -->
+  <script src="js/app.js"></script>
 </body>
 </html>
