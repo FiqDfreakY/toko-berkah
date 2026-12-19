@@ -32,8 +32,11 @@ html, body {
   font-family: 'Inter', system-ui, -apple-system, sans-serif;
   background-color: var(--bg-canvas);
   color: var(--ink-main);
-  overflow-x: hidden;
   min-height: 100vh;
+}
+/* clip (bukan hidden) supaya navbar sticky tetap berfungsi */
+body {
+  overflow-x: clip;
 }
 .tabular-nums { font-variant-numeric: tabular-nums; }
 
