@@ -510,6 +510,12 @@ html.dark .btn-ghost:hover { background: rgba(255, 255, 255, 0.18); }
   white-space: nowrap;
   text-align: left;
 }
+.erp-table thead th.text-right {
+  text-align: right;
+}
+.erp-table thead th.text-center {
+  text-align: center;
+}
 html.dark .erp-table thead th {
   border-bottom-color: rgba(255, 255, 255, 0.09);
 }
@@ -1422,4 +1428,59 @@ html.dark .pos-pay-chip.is-active {
 }
 .pos-cash-wrap > div {
   overflow: hidden;
+}
+
+/* Bar kategori kasir: full-width rata kanan-kiri & horizontal scroll saat overflow */
+.pos-cat-shell {
+  position: relative;
+}
+.pos-cat-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  overflow-x: auto;
+  scroll-behavior: smooth;
+  padding-bottom: 2px;
+}
+.pos-cat-chip {
+  flex: 1 0 auto;
+  text-align: center;
+}
+.pos-cat-nav {
+  position: absolute;
+  top: 50%;
+  transform: translateY(calc(-50% - 1px));
+  z-index: 20;
+  width: 28px;
+  height: 28px;
+  border-radius: 9999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.92);
+  color: #141615;
+  border: 1px solid rgba(20, 22, 21, 0.12);
+  box-shadow: 0 4px 14px -4px rgba(0, 0, 0, 0.28);
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 180ms ease, transform 180ms ease, background-color 150ms ease;
+}
+.pos-cat-nav.is-visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+.pos-cat-nav:hover {
+  background: #FFFFFF;
+}
+.pos-cat-nav-prev { left: 4px; }
+.pos-cat-nav-next { right: 4px; }
+html.dark .pos-cat-nav {
+  background: rgba(26, 33, 30, 0.92);
+  color: #F3F5F2;
+  border-color: rgba(255, 255, 255, 0.18);
+  box-shadow: 0 4px 16px -4px rgba(0, 0, 0, 0.55);
+}
+html.dark .pos-cat-nav:hover {
+  background: rgba(38, 48, 44, 0.98);
 }

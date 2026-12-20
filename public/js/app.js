@@ -576,7 +576,7 @@ function getMethodPillHTML(method) {
   const m = String(method || '').toLowerCase();
   if (m.includes('qris')) return `<span class="status-pill pill-purple">QRIS</span>`;
   if (m.includes('tunai')) return `<span class="status-pill pill-green">Tunai</span>`;
-  return `<span class="status-pill pill-gray">Transfer</span>`;
+  return `<span class="status-pill pill-gray">Transfer Bank</span>`;
 }
 
 function escapeHTML(str) {
@@ -1679,7 +1679,9 @@ async function handleLogin(event) {
 }
 
 function handleLogout() {
-  closeAvatarMenu();
+  closeAvatarMenu(true);
+  closeAllCustomSelects(true);
+  closeAnimatedPopover(document.getElementById('pos-cust-popover'), true);
   if (currentUser && !API_MODE) {
     addAuditLog('Otentikasi', 'Logout', `${currentUser.name} keluar dari sistem.`);
   }
@@ -2254,11 +2256,28 @@ function positionPosGlider(gliderId, chipEl, animate = true) {
   }
 }
 
+function scrollPOSCatBar(dir) {
+  const bar = document.getElementById('pos-cat-bar');
+  if (!bar) return;
+  bar.scrollBy({ left: dir * Math.max(180, Math.round(bar.clientWidth * 0.55)), behavior: 'smooth' });
+}
+
+function updatePOSCatScrollHints() {
+  const bar = document.getElementById('pos-cat-bar');
+  const prev = document.getElementById('pos-cat-prev');
+  const next = document.getElementById('pos-cat-next');
+  if (!bar || !prev || !next) return;
+  const maxScroll = bar.scrollWidth - bar.clientWidth;
+  prev.classList.toggle('is-visible', maxScroll > 4 && bar.scrollLeft > 4);
+  next.classList.toggle('is-visible', maxScroll > 4 && bar.scrollLeft < maxScroll - 4);
+}
+
 function syncPOSGliders(animate = false) {
   const activeCat = document.querySelector('#pos-cat-bar .pos-cat-chip.is-active');
   const activePay = document.querySelector('#pos-pay-bar .pos-pay-chip.is-active');
   if (activeCat) positionPosGlider('pos-cat-glider', activeCat, animate);
   if (activePay) positionPosGlider('pos-pay-glider', activePay, animate);
+  updatePOSCatScrollHints();
 }
 
 function setPOSCategory(cat) {
@@ -2359,7 +2378,7 @@ function renderPOSHTML() {
     const active = posCategoryFilter === cat;
     return `
       <button type="button" data-cat="${escapeHTML(cat)}" onclick="setPOSCategory(this.dataset.cat)"
-        class="pos-cat-chip relative z-10 px-4 py-2 rounded-full text-[12.5px] font-semibold whitespace-nowrap cursor-pointer ${active ? 'is-active' : ''}">
+        class="pos-cat-chip relative z-10 px-3.5 py-2 rounded-full text-[12px] font-semibold whitespace-nowrap cursor-pointer ${active ? 'is-active' : ''}">
         ${escapeHTML(cat)}
       </button>
     `;
@@ -2411,9 +2430,17 @@ function renderPOSHTML() {
           </button>
         </div>
 
-        <div id="pos-cat-bar" class="relative flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5">
-          <span id="pos-cat-glider" class="pos-pill-glider" aria-hidden="true"></span>
-          ${catPillsHTML}
+        <div class="pos-cat-shell">
+          <button id="pos-cat-prev" type="button" onclick="scrollPOSCatBar(-1)" class="pos-cat-nav pos-cat-nav-prev" aria-label="Geser kategori ke kiri">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+          </button>
+          <div id="pos-cat-bar" onscroll="updatePOSCatScrollHints()" class="pos-cat-bar relative no-scrollbar">
+            <span id="pos-cat-glider" class="pos-pill-glider" aria-hidden="true"></span>
+            ${catPillsHTML}
+          </div>
+          <button id="pos-cat-next" type="button" onclick="scrollPOSCatBar(1)" class="pos-cat-nav pos-cat-nav-next" aria-label="Geser kategori ke kanan">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+          </button>
         </div>
 
         <div id="pos-catalog-container">
@@ -3246,7 +3273,7 @@ function renderReceivingHTML() {
       <div class="riq-card overflow-hidden">
         <div class="p-6 border-b border-black/[0.06] dark:border-white/[0.08]"><h2 class="text-[17px] font-bold">Riwayat Penerimaan Selesai</h2></div>
         <div class="overflow-x-auto"><table class="erp-table"><thead><tr><th>No. PO</th><th>Tgl. Diterima</th><th>Supplier</th><th class="text-right">Total</th><th>Catatan</th></tr></thead><tbody>
-          ${done.slice().reverse().map(po => `<tr><td class="font-bold tabular-nums">${escapeHTML(po.id)}</td><td class="tabular-nums">${formatShortDate(po.receivedDate || po.date)}</td><td>${escapeHTML(po.supplierName)}</td><td class="text-right font-bold tabular-nums">${formatRp(po.total)}</td><td class="text-xs text-[#5F6560]">${escapeHTML(po.receivedNote || 'Sesuai PO')}</td></tr>`).join('') || '<tr><td colspan="5" class="text-center py-8 text-[#5F6560]">Belum ada riwayat.</td></tr>'}
+          ${done.slice().reverse().map(po => `<tr><td class="font-bold tabular-nums">${escapeHTML(po.id)}</td><td class="tabular-nums">${formatShortDate(po.receivedDate || po.date)}</td><td>${escapeHTML(po.supplierName)}</td><td class="text-right font-bold tabular-nums">${formatRp(po.total)}</td><td class="text-xs text-[#5F6560] dark:text-[#B5BFB8]">${escapeHTML(po.receivedNote || 'Sesuai PO')}</td></tr>`).join('') || '<tr><td colspan="5" class="text-center py-8 text-[#5F6560]">Belum ada riwayat.</td></tr>'}
         </tbody></table></div>
       </div>
     </div>
@@ -3490,10 +3517,10 @@ function renderAuditHTML() {
           <input type="text" value="${escapeHTML(auditSearchTerm)}" oninput="auditSearchTerm=this.value; renderApp();" placeholder="Cari petugas, aksi, detail..." class="erp-input max-w-xs" />
           <select onchange="auditModuleFilter=this.value; renderApp();" class="erp-input w-auto">${modules.map(m => `<option value="${escapeHTML(m)}" ${auditModuleFilter === m ? 'selected' : ''}>${m === 'Semua' ? 'Semua Modul' : escapeHTML(m)}</option>`).join('')}</select>
         </div>
-        <span class="text-xs font-semibold tabular-nums text-[#5F6560]">${filtered.length} log (Read-Only)</span>
+        <span class="text-xs font-semibold tabular-nums text-[#5F6560] dark:text-[#B5BFB8]">${filtered.length} log (Read-Only)</span>
       </div>
       <div class="overflow-x-auto"><table class="erp-table"><thead><tr><th>ID</th><th>Waktu</th><th>Petugas</th><th>Modul</th><th>Aksi</th><th>Rincian</th></tr></thead><tbody>
-        ${filtered.map(l => `<tr><td class="tabular-nums font-semibold text-[#5F6560]">${escapeHTML(l.id)}</td><td class="tabular-nums whitespace-nowrap">${escapeHTML(l.timestamp)}</td><td><div class="flex items-center gap-2.5">${getPersonAvatarBadgeHTML('sm')}<div class="min-w-0"><div class="font-bold">${escapeHTML(l.user)}</div><div class="text-[11px] opacity-65">${escapeHTML(l.role)}</div></div></div></td><td><span class="role-tag">${escapeHTML(l.module)}</span></td><td class="font-semibold whitespace-nowrap">${escapeHTML(l.action)}</td><td class="text-xs opacity-80">${escapeHTML(l.detail)}</td></tr>`).join('') || '<tr><td colspan="6" class="text-center py-8 text-[#5F6560]">Tidak ada log.</td></tr>'}
+        ${filtered.map(l => `<tr><td class="tabular-nums font-semibold text-[#5F6560] dark:text-[#B5BFB8]">${escapeHTML(l.id)}</td><td class="tabular-nums whitespace-nowrap">${escapeHTML(l.timestamp)}</td><td><div class="flex items-center gap-2.5">${getPersonAvatarBadgeHTML('sm')}<div class="min-w-0"><div class="font-bold">${escapeHTML(l.user)}</div><div class="text-[11px] opacity-65">${escapeHTML(l.role)}</div></div></div></td><td><span class="role-tag">${escapeHTML(l.module)}</span></td><td class="font-semibold whitespace-nowrap">${escapeHTML(l.action)}</td><td class="text-xs text-[#4A504C] dark:text-[#C8D0CA]">${escapeHTML(l.detail)}</td></tr>`).join('') || '<tr><td colspan="6" class="text-center py-8 text-[#5F6560]">Tidak ada log.</td></tr>'}
       </tbody></table></div>
     </div>
   `;
