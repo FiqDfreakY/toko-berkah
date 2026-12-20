@@ -1066,7 +1066,11 @@ function setMascotMood(mood = 'normal') {
   toggleElcoVis(g('elco-arms-sleep'), isSleep);
   toggleElcoVis(g('elco-arms-yawn'), isYawn);
   toggleElcoVis(g('elco-shy-hands'), isShy);
-  toggleElcoVis(g('elco-shy-right-wrap'), mood !== 'peek');
+  const shyRight = g('elco-shy-right-wrap');
+  if (shyRight) {
+    toggleElcoVis(shyRight, true);
+    shyRight.classList.toggle('is-peeking', mood === 'peek');
+  }
 
   // Efek Zzz & Lampu Standby
   toggleElcoVis(g('elco-zzz'), isSleep);
@@ -2004,6 +2008,65 @@ function renderDashboardHTML() {
     for (let i = 0; i < pTf; i++) waffleCells.push(`<div class="waffle-cell waffle-transfer" title="Transfer Bank ${pTf}%"></div>`);
   }
 
+  // Heatmap Total Pendapatan per Kategori (7 Hari Terakhir)
+  const itemCatMap = {};
+  DB.items.forEach(it => {
+    itemCatMap[it.id] = it.category;
+    itemCatMap[it.code] = it.category;
+  });
+  const dayNamesShort = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
+  const hmDays = days7.map(d => {
+    const dt = new Date(d.iso + 'T00:00:00');
+    return {
+      iso: d.iso,
+      dayShort: dayNamesShort[dt.getDay()],
+      dateLabel: d.isToday ? 'Hari ini' : formatDayMonth(d.iso),
+      isToday: d.isToday
+    };
+  });
+  const catDayTotals = {};
+  const catWeekTotals = {};
+  const hmIsoSet = new Set(hmDays.map(d => d.iso));
+  DB.sales.forEach(s => {
+    if (!hmIsoSet.has(s.date)) return;
+    (s.items || []).forEach(it => {
+      const cat = itemCatMap[it.itemId] || itemCatMap[it.code] || 'Lainnya';
+      const val = Number(it.qty || 0) * Number(it.sellPrice || 0);
+      if (!catDayTotals[cat]) catDayTotals[cat] = {};
+      catDayTotals[cat][s.date] = (catDayTotals[cat][s.date] || 0) + val;
+      catWeekTotals[cat] = (catWeekTotals[cat] || 0) + val;
+    });
+  });
+  const allCatsOrdered = Array.from(new Set([
+    ...Object.keys(catWeekTotals).sort((a, b) => (catWeekTotals[b] || 0) - (catWeekTotals[a] || 0)),
+    ...DB.items.filter(i => i.active).map(i => i.category)
+  ]));
+  const topHmCats = allCatsOrdered.slice(0, 4);
+  const getHmLevel = (val) => {
+    if (!val || val <= 0) return 0;
+    if (val < 50000) return 1;
+    if (val < 100000) return 2;
+    return 3;
+  };
+  const heatmapRowsHTML = topHmCats.map(cat => {
+    const cells = hmDays.map(d => {
+      const val = (catDayTotals[cat] && catDayTotals[cat][d.iso]) || 0;
+      const lvl = getHmLevel(val);
+      return `
+        <div class="rev-hm-cell rev-hm-lvl-${lvl}">
+          <div class="rev-hm-tip tabular-nums">${escapeHTML(cat)} · ${d.dayShort} (${d.dateLabel}): ${formatRp(val)}</div>
+        </div>
+      `;
+    }).join('');
+    return `
+      <div class="text-[12.5px] font-medium text-[#4A504C] dark:text-[#C8D0CA] truncate pr-2" title="${escapeHTML(cat)}">${escapeHTML(cat)}</div>
+      ${cells}
+    `;
+  }).join('');
+  const heatmapDayHeadersHTML = hmDays.map(d => `
+    <div class="text-center text-[11.5px] pt-1 ${d.isToday ? 'font-bold text-[#2D6A4F] dark:text-[#74C69D]' : 'text-[#5F6560] dark:text-[#9FA8A2]'}">${d.dayShort}</div>
+  `).join('');
+
   const recentRowsHTML = latest5.map(s => `
     <tr class="cursor-pointer" onclick="showReceiptModal('${s.id}')">
       <td class="font-semibold tabular-nums whitespace-nowrap">${escapeHTML(s.id)}</td>
@@ -2163,6 +2226,29 @@ function renderDashboardHTML() {
           </div>
         </section>
       </div>
+
+      <!-- Heatmap Total Pendapatan per Kategori (7 Hari) -->
+      <section class="riq-card p-6">
+        <div class="flex flex-wrap items-end justify-between gap-4 mb-5">
+          <div>
+            <div class="text-[13px] font-semibold text-[#5F6560] dark:text-[#9FA8A2]">Total Pendapatan (7 Hari)</div>
+            <div class="mt-1 text-[26px] font-extrabold tracking-tight tabular-nums leading-tight">${formatRp(total7Days)}</div>
+          </div>
+          <div class="flex flex-wrap items-center gap-3 text-[11.5px] text-[#5F6560] dark:text-[#9FA8A2]">
+            <span class="inline-flex items-center gap-1.5"><span>Rp 0</span><span class="rev-hm-swatch rev-hm-lvl-0"></span></span>
+            <span class="inline-flex items-center gap-1.5"><span>&lt; 50rb</span><span class="rev-hm-swatch rev-hm-lvl-1"></span></span>
+            <span class="inline-flex items-center gap-1.5"><span>50–100rb</span><span class="rev-hm-swatch rev-hm-lvl-2"></span></span>
+            <span class="inline-flex items-center gap-1.5"><span>&gt; 100rb</span><span class="rev-hm-swatch rev-hm-lvl-3"></span></span>
+          </div>
+        </div>
+        <div class="overflow-x-auto pb-1">
+          <div class="rev-hm-grid min-w-[540px]">
+            ${heatmapRowsHTML}
+            <div></div>
+            ${heatmapDayHeadersHTML}
+          </div>
+        </div>
+      </section>
 
       <!-- Baris Bawah: Transaksi Terbaru + Waffle Chart Metode Pembayaran -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5">
