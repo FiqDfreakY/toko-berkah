@@ -211,11 +211,11 @@ function createInitialDB() {
       }
     ],
     auditLogs: [
-      { id: 'LOG-001', timestamp: `${d3} 09:00`, user: 'Budi Santoso', role: 'Bagian Inventaris', module: 'Pengadaan', action: 'Buat PO', detail: 'Menerbitkan PO-202612-001 ke CV Mitra Elektronika Semarang (Rp 370.000).' },
-      { id: 'LOG-002', timestamp: `${d2} 13:10`, user: 'Budi Santoso', role: 'Bagian Inventaris', module: 'Penerimaan', action: 'Verifikasi PO', detail: 'PO-202612-001 diterima sesuai faktur #FKT-8821; stok diperbarui otomatis.' },
-      { id: 'LOG-003', timestamp: `${d1} 17:15`, user: 'Rina Wulandari', role: 'Adm. & Keuangan', module: 'Rekonsiliasi', action: 'Sahkan Rekonsiliasi', detail: `Rekonsiliasi harian ${d1} berstatus Sesuai (Selisih Rp 0).` },
+      { id: 'LOG-005', timestamp: `${d0} 11:28`, user: 'Siti Aminah', role: 'Kasir', module: 'Penjualan (POS)', action: 'Transaksi Selesai', detail: 'TRX-202612-006 sebesar Rp 98.000 (QRIS); stok terpotong otomatis.' },
       { id: 'LOG-004', timestamp: `${d0} 08:30`, user: 'H. Ahmad Berkah', role: 'Pemilik Toko', module: 'Manajemen User', action: 'Nonaktifkan Akun', detail: 'Menonaktifkan akun kasir_lama (Dedi Pratama).' },
-      { id: 'LOG-005', timestamp: `${d0} 11:28`, user: 'Siti Aminah', role: 'Kasir', module: 'Penjualan (POS)', action: 'Transaksi Selesai', detail: 'TRX-202612-006 sebesar Rp 98.000 (QRIS); stok terpotong otomatis.' }
+      { id: 'LOG-003', timestamp: `${d1} 17:15`, user: 'Rina Wulandari', role: 'Adm. & Keuangan', module: 'Rekonsiliasi', action: 'Sahkan Rekonsiliasi', detail: `Rekonsiliasi harian ${d1} berstatus Sesuai (Selisih Rp 0).` },
+      { id: 'LOG-002', timestamp: `${d2} 13:10`, user: 'Budi Santoso', role: 'Bagian Inventaris', module: 'Penerimaan', action: 'Verifikasi PO', detail: 'PO-202612-001 diterima sesuai faktur #FKT-8821; stok diperbarui otomatis.' },
+      { id: 'LOG-001', timestamp: `${d3} 09:00`, user: 'Budi Santoso', role: 'Bagian Inventaris', module: 'Pengadaan', action: 'Buat PO', detail: 'Menerbitkan PO-202612-001 ke CV Mitra Elektronika Semarang (Rp 370.000).' }
     ]
   };
 }
@@ -689,14 +689,53 @@ function openModal(title, bodyHTML, footerHTML, maxWidthClass = 'max-w-lg') {
   document.getElementById('modal-title').textContent = title;
   document.getElementById('modal-body').innerHTML = bodyHTML;
   document.getElementById('modal-footer').innerHTML = footerHTML || '';
+  if (overlay._closeTimer) { clearTimeout(overlay._closeTimer); overlay._closeTimer = null; }
+  const panel = overlay.querySelector('.modal-panel');
+  if (panel) panel.classList.remove('is-closing');
   overlay.classList.remove('hidden');
   enhanceCustomSelects(document.getElementById('modal-body'));
 }
 
-function closeModal() {
+function openAnimatedPopover(el) {
+  if (!el) return;
+  if (el._closeTimer) { clearTimeout(el._closeTimer); el._closeTimer = null; }
+  el.classList.remove('is-closing');
+  el.classList.remove('hidden');
+}
+
+function closeAnimatedPopover(el, immediate = false) {
+  if (!el || el.classList.contains('hidden')) return;
+  if (el._closeTimer) { clearTimeout(el._closeTimer); el._closeTimer = null; }
+  if (immediate) {
+    el.classList.remove('is-closing');
+    el.classList.add('hidden');
+    return;
+  }
+  el.classList.add('is-closing');
+  el._closeTimer = setTimeout(() => {
+    el.classList.remove('is-closing');
+    el.classList.add('hidden');
+    el._closeTimer = null;
+  }, 155);
+}
+
+function closeModal(immediate = false) {
   closeAllCustomSelects(true);
   const overlay = document.getElementById('modal-overlay');
-  if (overlay) overlay.classList.add('hidden');
+  if (!overlay || overlay.classList.contains('hidden')) return;
+  const panel = overlay.querySelector('.modal-panel');
+  if (overlay._closeTimer) { clearTimeout(overlay._closeTimer); overlay._closeTimer = null; }
+  if (immediate || !panel) {
+    if (panel) panel.classList.remove('is-closing');
+    overlay.classList.add('hidden');
+    return;
+  }
+  panel.classList.add('is-closing');
+  overlay._closeTimer = setTimeout(() => {
+    panel.classList.remove('is-closing');
+    overlay.classList.add('hidden');
+    overlay._closeTimer = null;
+  }, 155);
 }
 
 function positionAvatarMenu() {
@@ -713,18 +752,21 @@ function positionAvatarMenu() {
 
 function toggleAvatarMenu(e) {
   if (e) e.stopPropagation();
-  const cp = document.getElementById('pos-cust-popover');
-  if (cp) cp.classList.add('hidden');
+  closeAnimatedPopover(document.getElementById('pos-cust-popover'));
+  closeAllCustomSelects(false);
   const dd = document.getElementById('avatar-menu-dropdown');
   if (!dd) return;
-  const willOpen = dd.classList.contains('hidden');
-  dd.classList.toggle('hidden', !willOpen);
-  if (willOpen) positionAvatarMenu();
+  const willOpen = dd.classList.contains('hidden') || dd.classList.contains('is-closing');
+  if (willOpen) {
+    openAnimatedPopover(dd);
+    positionAvatarMenu();
+  } else {
+    closeAnimatedPopover(dd);
+  }
 }
 
-function closeAvatarMenu() {
-  const dd = document.getElementById('avatar-menu-dropdown');
-  if (dd) dd.classList.add('hidden');
+function closeAvatarMenu(immediate = false) {
+  closeAnimatedPopover(document.getElementById('avatar-menu-dropdown'), immediate);
 }
 
 function confirmResetDemo() {
@@ -772,12 +814,10 @@ function closeAllCustomSelects(immediate = false) {
     if (immediate) {
       menu.parentNode.removeChild(menu);
     } else {
-      menu.style.opacity = '0';
-      menu.style.transform = 'translateY(-4px) scale(0.97)';
-      menu.style.transition = 'opacity 110ms ease, transform 110ms ease';
+      menu.classList.add('is-closing');
       setTimeout(() => {
         if (menu.parentNode) menu.parentNode.removeChild(menu);
-      }, 120);
+      }, 155);
     }
   }
 }
@@ -876,22 +916,22 @@ function enhanceCustomSelects(rootEl) {
 
 document.addEventListener('click', () => {
   closeAllCustomSelects(false);
-  closeAvatarMenu();
-  const cp = document.getElementById('pos-cust-popover');
-  if (cp) cp.classList.add('hidden');
+  closeAvatarMenu(false);
+  closeAnimatedPopover(document.getElementById('pos-cust-popover'), false);
 });
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') {
     closeAllCustomSelects(false);
-    closeAvatarMenu();
-    const cp = document.getElementById('pos-cust-popover');
-    if (cp) cp.classList.add('hidden');
+    closeAvatarMenu(false);
+    closeAnimatedPopover(document.getElementById('pos-cust-popover'), false);
   }
 });
 window.addEventListener('resize', () => {
   closeAllCustomSelects(true);
   repositionAllNavGliders();
   positionAvatarMenu();
+  positionDemoGlider(document.querySelector('#demo-chips .demo-chip.is-active'), false);
+  syncPOSGliders(false);
 });
 window.addEventListener('scroll', (e) => {
   if (activeCustomSelect && activeCustomSelect.menu && !activeCustomSelect.menu.contains(e.target)) {
@@ -1526,15 +1566,48 @@ function togglePasswordVisibility() {
   }
 }
 
+function positionDemoGlider(chipEl, animate = true) {
+  const glider = document.getElementById('demo-chips-glider');
+  if (!glider) return;
+  if (!chipEl) {
+    glider.style.opacity = '0';
+    return;
+  }
+  if (!animate) glider.classList.add('no-anim');
+  glider.style.width = `${chipEl.offsetWidth}px`;
+  glider.style.height = `${chipEl.offsetHeight}px`;
+  glider.style.transform = `translate3d(${chipEl.offsetLeft}px, ${chipEl.offsetTop}px, 0)`;
+  glider.style.opacity = '1';
+  if (!animate) {
+    glider.offsetHeight; // force reflow
+    glider.classList.remove('no-anim');
+  }
+}
+
 function fillDemo(username, password, chipEl) {
-  document.getElementById('login-username').value = username;
-  document.getElementById('login-password').value = password;
+  const uEl = document.getElementById('login-username');
+  const pEl = document.getElementById('login-password');
+  if (uEl) {
+    uEl.value = username;
+    uEl.classList.remove('is-filled-flash');
+    void uEl.offsetWidth;
+    uEl.classList.add('is-filled-flash');
+  }
+  if (pEl) {
+    pEl.value = password;
+    pEl.classList.remove('is-filled-flash');
+    void pEl.offsetWidth;
+    pEl.classList.add('is-filled-flash');
+  }
   document.getElementById('login-error').classList.add('hidden');
   document.querySelectorAll('.demo-chip').forEach(el => {
-    el.className = 'demo-chip w-full px-2 py-2 rounded-full text-[12.5px] font-semibold text-center glass-surface-soft text-[#141615] dark:text-[#E8ECE9] hover:bg-white/80 dark:hover:bg-white/15 transition-all cursor-pointer';
+    el.classList.remove('is-active', 'is-popping');
   });
   if (chipEl) {
-    chipEl.className = 'demo-chip w-full px-2 py-2 rounded-full text-[12.5px] font-semibold text-center btn-obsidian transition-all cursor-pointer';
+    chipEl.classList.add('is-active', 'is-popping');
+    positionDemoGlider(chipEl, true);
+  } else {
+    positionDemoGlider(null, true);
   }
   reactMascotDemo(username);
 }
@@ -1544,6 +1617,15 @@ async function handleLogin(event) {
   const username = document.getElementById('login-username').value.trim();
   const password = document.getElementById('login-password').value;
   const errBox = document.getElementById('login-error');
+
+  if (!username || !password) {
+    errBox.textContent = !username && !password
+      ? 'Username dan kata sandi wajib diisi.'
+      : (!username ? 'Username wajib diisi.' : 'Kata sandi wajib diisi.');
+    errBox.classList.remove('hidden');
+    showToast('Lengkapi username dan kata sandi terlebih dahulu.', 'warning');
+    return;
+  }
 
   let found = null;
   if (API_MODE) {
@@ -1612,6 +1694,7 @@ function handleLogout() {
   try { sessionStorage.removeItem(SESSION_KEY); } catch (e) {}
   document.getElementById('app-view').classList.add('hidden');
   document.getElementById('login-view').classList.remove('hidden');
+  requestAnimationFrame(() => positionDemoGlider(document.querySelector('#demo-chips .demo-chip.is-active'), false));
   document.getElementById('login-password').value = '';
 
   const modeNow = detectTimeModeByClock();
@@ -1807,6 +1890,9 @@ function renderApp() {
 
   main.innerHTML = enterAnimClass ? `<div class="${enterAnimClass}">${html}</div>` : `<div>${html}</div>`;
   enhanceCustomSelects(main);
+  if (activePage === 'pos') {
+    requestAnimationFrame(() => syncPOSGliders(false));
+  }
 }
 
 // -----------------------------------------------------------------------
@@ -1913,7 +1999,7 @@ function renderDashboardHTML() {
   } else {
     for (let i = 0; i < pQris; i++) waffleCells.push(`<div class="waffle-cell waffle-qris" title="QRIS ${pQris}%"></div>`);
     for (let i = 0; i < pTunai; i++) waffleCells.push(`<div class="waffle-cell waffle-tunai" title="Tunai ${pTunai}%"></div>`);
-    for (let i = 0; i < pTf; i++) waffleCells.push(`<div class="waffle-cell waffle-transfer" title="Transfer ${pTf}%"></div>`);
+    for (let i = 0; i < pTf; i++) waffleCells.push(`<div class="waffle-cell waffle-transfer" title="Transfer Bank ${pTf}%"></div>`);
   }
 
   const recentRowsHTML = latest5.map(s => `
@@ -1925,6 +2011,98 @@ function renderDashboardHTML() {
       <td class="text-right font-bold tabular-nums whitespace-nowrap">${formatRp(s.total)}</td>
     </tr>
   `).join('');
+
+  if (currentUser && currentUser.role === 'inventaris') {
+    const activeSuppliers = DB.suppliers.filter(s => s.active);
+    const pendingPOs = DB.purchaseOrders.filter(p => p.status !== 'Diterima');
+    const lowRowsHTML = lowItems.slice(0, 8).map(it => `
+      <tr>
+        <td>
+          <div class="font-semibold leading-snug">${escapeHTML(it.name)}</div>
+          <div class="text-[11.5px] text-[#5F6560] dark:text-[#9FA8A2] tabular-nums mt-0.5">${escapeHTML(it.code)}</div>
+        </td>
+        <td class="whitespace-nowrap"><span class="role-tag">${escapeHTML(it.category)}</span></td>
+        <td class="text-right whitespace-nowrap tabular-nums">
+          <span class="font-bold ${it.stock <= 0 ? 'text-[#C22B2B] dark:text-[#FCA5A5]' : 'text-[#B54708] dark:text-[#FDBA74]'}">${it.stock}</span>
+          <span class="text-[12px] text-[#5F6560] dark:text-[#9FA8A2]">/ ${it.minStock}</span>
+        </td>
+        <td class="text-right whitespace-nowrap">${it.stock <= 0 ? '<span class="status-pill pill-red">Habis</span>' : '<span class="status-pill pill-cream">Menipis</span>'}</td>
+      </tr>
+    `).join('');
+    const poRowsHTML = DB.purchaseOrders.slice().reverse().slice(0, 6).map(po => `
+      <tr class="cursor-pointer" onclick="navigateTo('receiving')">
+        <td>
+          <div class="font-bold tabular-nums whitespace-nowrap leading-snug">${escapeHTML(po.id)}</div>
+          <div class="text-[12px] text-[#5F6560] dark:text-[#9FA8A2] truncate max-w-[190px] sm:max-w-[210px] mt-0.5" title="${escapeHTML(po.supplierName)}">${escapeHTML(po.supplierName)}</div>
+        </td>
+        <td class="whitespace-nowrap">
+          <div class="tabular-nums text-[12.5px] font-medium leading-snug">${formatShortDate(po.date)}</div>
+          <div class="text-[11.5px] text-[#5F6560] dark:text-[#9FA8A2] tabular-nums mt-0.5">${po.items.length} item</div>
+        </td>
+        <td class="text-right whitespace-nowrap">${po.status === 'Diterima' ? '<span class="status-pill pill-green">Diterima</span>' : (po.status === 'Komplain' ? '<span class="status-pill pill-red">Komplain</span>' : '<span class="status-pill pill-purple">Dikirim</span>')}</td>
+      </tr>
+    `).join('');
+    return `
+      <div class="space-y-4 sm:space-y-5">
+        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+          <button type="button" onclick="navigateTo('items')" class="kpi-card riq-card-dark p-5 text-left cursor-pointer" style="animation-delay:0ms">
+            <div class="text-[12.5px] font-medium text-white/75">Total SKU aktif</div>
+            <div class="mt-2 text-[28px] font-extrabold tracking-tight tabular-nums leading-tight">${activeItems.length} item</div>
+            <div class="mt-2 text-[12px] font-medium text-[#74C69D] tabular-nums">Total ${activeItems.reduce((a, b) => a + b.stock, 0)} unit tersedia</div>
+          </button>
+          <button type="button" onclick="navigateTo('minstock')" class="kpi-card riq-card-cream p-5 text-left cursor-pointer" style="animation-delay:60ms">
+            <div class="text-[12.5px] font-medium opacity-80">Perlu restock</div>
+            <div class="mt-2 text-[28px] font-extrabold tracking-tight tabular-nums leading-tight">${lowItems.length} item</div>
+            <div class="mt-2 text-[12px] font-medium opacity-80 tabular-nums">${outCount} habis · ${thinCount} menipis</div>
+          </button>
+          <button type="button" onclick="navigateTo('receiving')" class="kpi-card riq-card p-5 text-left cursor-pointer" style="animation-delay:120ms">
+            <div class="text-[12.5px] font-medium text-[#5F6560] dark:text-[#9FA8A2]">PO menunggu verifikasi</div>
+            <div class="mt-2 text-[28px] font-extrabold tracking-tight tabular-nums leading-tight text-[#2D6A4F] dark:text-[#74C69D]">${pendingPOs.length} PO</div>
+            <div class="mt-2 text-[12px] text-[#5F6560] dark:text-[#9FA8A2] tabular-nums">Dari total ${DB.purchaseOrders.length} PO tercatat</div>
+          </button>
+          <button type="button" onclick="navigateTo('suppliers')" class="kpi-card riq-card p-5 text-left cursor-pointer" style="animation-delay:180ms">
+            <div class="text-[12.5px] font-medium text-[#5F6560] dark:text-[#9FA8A2]">Supplier aktif</div>
+            <div class="mt-2 text-[28px] font-extrabold tracking-tight tabular-nums leading-tight">${activeSuppliers.length} mitra</div>
+            <div class="mt-2 text-[12px] text-[#5F6560] dark:text-[#9FA8A2]">Siap untuk pengadaan barang</div>
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5">
+          <section class="lg:col-span-7 riq-card overflow-hidden">
+            <div class="px-6 pt-6 pb-4 flex items-center justify-between gap-3">
+              <div>
+                <h2 class="text-[17px] font-bold tracking-tight">Peringatan stok minimum</h2>
+                <p class="text-[12.5px] text-[#5F6560] dark:text-[#9FA8A2] mt-0.5">Barang dengan stok di bawah atau sama dengan ambang batas</p>
+              </div>
+              <button type="button" onclick="navigateTo('po')" class="tbl-btn tbl-btn-primary">Buat PO</button>
+            </div>
+            <div class="overflow-x-auto px-2 pb-3">
+              <table class="erp-table">
+                <thead><tr><th>Barang</th><th>Kategori</th><th class="text-right">Stok / Min.</th><th class="text-right">Status</th></tr></thead>
+                <tbody>${lowRowsHTML || '<tr><td colspan="4" class="text-center py-8 text-[#5F6560]">Semua stok dalam kondisi aman.</td></tr>'}</tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="lg:col-span-5 riq-card overflow-hidden">
+            <div class="px-6 pt-6 pb-4 flex items-center justify-between gap-3">
+              <div>
+                <h2 class="text-[17px] font-bold tracking-tight">Purchase Order terbaru</h2>
+                <p class="text-[12.5px] text-[#5F6560] dark:text-[#9FA8A2] mt-0.5">Pantau pengiriman & verifikasi fisik</p>
+              </div>
+              <button type="button" onclick="navigateTo('receiving')" class="tbl-btn tbl-btn-primary">Verifikasi</button>
+            </div>
+            <div class="overflow-x-auto px-2 pb-3">
+              <table class="erp-table">
+                <thead><tr><th>Purchase Order</th><th>Tanggal</th><th class="text-right">Status</th></tr></thead>
+                <tbody>${poRowsHTML || '<tr><td colspan="3" class="text-center py-8 text-[#5F6560]">Belum ada Purchase Order.</td></tr>'}</tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+      </div>
+    `;
+  }
 
   return `
     <div class="space-y-4 sm:space-y-5">
@@ -2023,7 +2201,7 @@ function renderDashboardHTML() {
               <span class="flex items-center gap-3 tabular-nums"><span class="text-[#5F6560] dark:text-[#9FA8A2]">${formatRp(tunaiSum)}</span><strong class="w-9 text-right">${pTunai}%</strong></span>
             </div>
             <div class="flex items-center justify-between gap-2">
-              <span class="flex items-center gap-2 font-medium"><span class="w-2.5 h-2.5 rounded-[3px] waffle-transfer inline-block"></span>Transfer</span>
+              <span class="flex items-center gap-2 font-medium"><span class="w-2.5 h-2.5 rounded-[3px] waffle-transfer inline-block"></span>Transfer Bank</span>
               <span class="flex items-center gap-3 tabular-nums"><span class="text-[#5F6560] dark:text-[#9FA8A2]">${formatRp(tfSum)}</span><strong class="w-9 text-right">${pTf}%</strong></span>
             </div>
           </div>
@@ -2052,9 +2230,79 @@ function getFilteredPOSItems() {
   });
 }
 
+function positionPosGlider(gliderId, chipEl, animate = true) {
+  const glider = document.getElementById(gliderId);
+  if (!glider) return;
+  if (!chipEl) {
+    glider.style.opacity = '0';
+    return;
+  }
+  const x = chipEl.offsetLeft;
+  const y = chipEl.offsetTop;
+  const w = chipEl.offsetWidth;
+  const h = chipEl.offsetHeight;
+  if (!w || !h) return;
+  if (!animate) glider.classList.add('no-anim');
+  else glider.classList.remove('no-anim');
+  glider.style.width = `${w}px`;
+  glider.style.height = `${h}px`;
+  glider.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+  glider.style.opacity = '1';
+  if (!animate) {
+    void glider.offsetWidth;
+    glider.classList.remove('no-anim');
+  }
+}
+
+function syncPOSGliders(animate = false) {
+  const activeCat = document.querySelector('#pos-cat-bar .pos-cat-chip.is-active');
+  const activePay = document.querySelector('#pos-pay-bar .pos-pay-chip.is-active');
+  if (activeCat) positionPosGlider('pos-cat-glider', activeCat, animate);
+  if (activePay) positionPosGlider('pos-pay-glider', activePay, animate);
+}
+
 function setPOSCategory(cat) {
   posCategoryFilter = cat;
-  renderApp();
+  const bar = document.getElementById('pos-cat-bar');
+  if (!bar) { renderApp(); return; }
+  let activeBtn = null;
+  bar.querySelectorAll('.pos-cat-chip').forEach(btn => {
+    const isMatch = btn.dataset.cat === cat;
+    btn.classList.remove('is-popping');
+    btn.classList.toggle('is-active', isMatch);
+    if (isMatch) {
+      activeBtn = btn;
+      void btn.offsetWidth;
+      btn.classList.add('is-popping');
+    }
+  });
+  if (activeBtn) {
+    positionPosGlider('pos-cat-glider', activeBtn, true);
+    activeBtn.scrollIntoView({ behavior: 'smooth', inline: 'nearest', block: 'nearest' });
+  }
+  renderPOSCatalogOnly();
+}
+
+function setPOSPaymentMethod(method) {
+  posPaymentMethod = method;
+  const bar = document.getElementById('pos-pay-bar');
+  if (!bar) { renderApp(); return; }
+  let activeBtn = null;
+  bar.querySelectorAll('.pos-pay-chip').forEach(btn => {
+    const isMatch = btn.dataset.pay === method;
+    btn.classList.remove('is-popping');
+    btn.classList.toggle('is-active', isMatch);
+    if (isMatch) {
+      activeBtn = btn;
+      void btn.offsetWidth;
+      btn.classList.add('is-popping');
+    }
+  });
+  if (activeBtn) positionPosGlider('pos-pay-glider', activeBtn, true);
+  const cashWrap = document.getElementById('pos-cash-section');
+  if (cashWrap) {
+    cashWrap.classList.toggle('is-open', method === 'Tunai');
+  }
 }
 
 function buildPOSGridMarkup(items) {
@@ -2111,9 +2359,7 @@ function renderPOSHTML() {
     const active = posCategoryFilter === cat;
     return `
       <button type="button" data-cat="${escapeHTML(cat)}" onclick="setPOSCategory(this.dataset.cat)"
-        class="px-4 py-2 rounded-full text-[12.5px] font-semibold whitespace-nowrap transition-all cursor-pointer ${active
-          ? 'btn-obsidian'
-          : 'glass-surface-soft text-[#141615] dark:text-[#D5DBD6] hover:bg-white/80 dark:hover:bg-white/15'}">
+        class="pos-cat-chip relative z-10 px-4 py-2 rounded-full text-[12.5px] font-semibold whitespace-nowrap cursor-pointer ${active ? 'is-active' : ''}">
         ${escapeHTML(cat)}
       </button>
     `;
@@ -2165,7 +2411,8 @@ function renderPOSHTML() {
           </button>
         </div>
 
-        <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5">
+        <div id="pos-cat-bar" class="relative flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5">
+          <span id="pos-cat-glider" class="pos-pill-glider" aria-hidden="true"></span>
           ${catPillsHTML}
         </div>
 
@@ -2216,16 +2463,15 @@ function renderPOSHTML() {
         <!-- Metode Pembayaran -->
         <div class="space-y-2 pt-1">
           <div class="text-[12px] font-semibold">Metode pembayaran</div>
-          <div class="grid grid-cols-3 gap-2">
+          <div id="pos-pay-bar" class="relative grid grid-cols-3 gap-2">
+            <span id="pos-pay-glider" class="pos-pill-glider pos-pay-glider" aria-hidden="true"></span>
             ${[
               { val: 'QRIS', label: 'QRIS' },
               { val: 'Tunai', label: 'Tunai' },
-              { val: 'Transfer Bank', label: 'Transfer' }
+              { val: 'Transfer Bank', label: 'Transfer Bank' }
             ].map(m => `
-              <button type="button" onclick="posPaymentMethod='${m.val}'; renderApp();"
-                class="py-2.5 px-2 rounded-xl text-[12.5px] font-semibold transition-all cursor-pointer ${posPaymentMethod === m.val
-                  ? 'btn-obsidian !rounded-xl'
-                  : 'glass-surface-soft hover:bg-white/80 dark:hover:bg-white/15'}">
+              <button type="button" data-pay="${m.val}" onclick="setPOSPaymentMethod(this.dataset.pay)"
+                class="pos-pay-chip relative z-10 py-2.5 px-2 rounded-xl text-[12.5px] font-semibold cursor-pointer ${posPaymentMethod === m.val ? 'is-active' : ''}">
                 ${m.label}
               </button>
             `).join('')}
@@ -2233,7 +2479,7 @@ function renderPOSHTML() {
         </div>
 
         <!-- Input Uang Diterima + Uang Pas (Tunai) -->
-        ${posPaymentMethod === 'Tunai' ? `
+        <div id="pos-cash-section" class="pos-cash-wrap ${posPaymentMethod === 'Tunai' ? 'is-open' : ''}">
           <div class="space-y-2 pt-1">
             <div class="flex items-center justify-between">
               <label for="pos-cash-input" class="text-[12px] font-semibold">Uang diterima</label>
@@ -2254,7 +2500,7 @@ function renderPOSHTML() {
               </span>
             </div>
           </div>
-        ` : ''}
+        </div>
 
         <button type="button" onclick="checkoutPOS()" class="w-full py-4 px-5 btn-forest flex items-center justify-between text-[14.5px]">
           <span>Bayar sekarang</span>
@@ -2285,17 +2531,20 @@ function handlePOSSearchKeydown(e) {
 
 function toggleCustomerPopover(e) {
   e.stopPropagation();
-  closeAvatarMenu();
+  closeAvatarMenu(false);
+  closeAllCustomSelects(false);
   const cp = document.getElementById('pos-cust-popover');
-  if (cp) cp.classList.toggle('hidden');
+  if (!cp) return;
+  const willOpen = cp.classList.contains('hidden') || cp.classList.contains('is-closing');
+  if (willOpen) openAnimatedPopover(cp);
+  else closeAnimatedPopover(cp, false);
 }
 
 function selectPOSCustomer(name) {
   posCustomerName = String(name || '').trim() || 'Pelanggan Umum';
   const label = document.getElementById('pos-cust-label');
   if (label) label.textContent = posCustomerName;
-  const cp = document.getElementById('pos-cust-popover');
-  if (cp) cp.classList.add('hidden');
+  closeAnimatedPopover(document.getElementById('pos-cust-popover'), false);
 }
 
 function handlePOSCashFormatted(input) {
@@ -3045,8 +3294,21 @@ async function submitVerifyPO(e, poId) {
 // -----------------------------------------------------------------------
 // 14. RIWAYAT NOTA, LAPORAN (PDF/CSV), AUDIT TRAIL, & REKONSILIASI
 // -----------------------------------------------------------------------
+let salesHistorySearch = '';
+let salesHistoryStart = '';
+let salesHistoryEnd = '';
+
 function renderSalesHistoryHTML() {
-  const rows = DB.sales.slice().reverse().map(s => `
+  const q = salesHistorySearch.trim().toLowerCase();
+  const filtered = DB.sales.slice().reverse().filter(s => {
+    if (salesHistoryStart && s.date < salesHistoryStart) return false;
+    if (salesHistoryEnd && s.date > salesHistoryEnd) return false;
+    if (!q) return true;
+    return s.id.toLowerCase().includes(q)
+      || s.customer.toLowerCase().includes(q)
+      || s.paymentMethod.toLowerCase().includes(q);
+  });
+  const rows = filtered.map(s => `
     <tr>
       <td class="font-bold tabular-nums">${escapeHTML(s.id)}</td>
       <td class="tabular-nums text-[#5F6560] dark:text-[#9FA8A2]">${formatShortDate(s.date)} ${escapeHTML(s.time)}</td>
@@ -3056,12 +3318,21 @@ function renderSalesHistoryHTML() {
       <td class="text-right font-bold tabular-nums">${formatRp(s.total)}</td>
       <td class="text-right"><button type="button" onclick="showReceiptModal('${s.id}')" class="tbl-btn tbl-btn-primary">Lihat & Cetak</button></td>
     </tr>
-  `).join('');
+  `).join('') || '<tr><td colspan="7" class="text-center py-8 text-[#5F6560]">Tidak ada nota yang sesuai filter.</td></tr>';
   return `
     <div class="riq-card overflow-hidden">
-      <div class="p-6 border-b border-black/[0.06] dark:border-white/[0.08] flex items-center justify-between">
-        <div><h2 class="text-[18px] font-bold">Riwayat Nota Kasir</h2><p class="text-[12.5px] text-[#5F6560] dark:text-[#9FA8A2] mt-0.5">Cetak ulang nota 2 rangkap atau unduh PDF.</p></div>
-        <span class="text-xs font-semibold tabular-nums text-[#5F6560]">${DB.sales.length} nota</span>
+      <div class="p-6 border-b border-black/[0.06] dark:border-white/[0.08] space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div><h2 class="text-[18px] font-bold">Riwayat Nota Kasir</h2><p class="text-[12.5px] text-[#5F6560] dark:text-[#9FA8A2] mt-0.5">Cari nota berdasarkan nomor nota, pelanggan, atau tanggal, lalu cetak ulang / unduh PDF.</p></div>
+          <span class="text-xs font-semibold tabular-nums text-[#5F6560]">${filtered.length} dari ${DB.sales.length} nota</span>
+        </div>
+        <div class="flex flex-wrap items-center gap-2.5">
+          <input type="text" value="${escapeHTML(salesHistorySearch)}" oninput="salesHistorySearch=this.value; renderApp();" placeholder="Cari nomor nota (TRX-...) atau pelanggan..." class="erp-input max-w-xs" />
+          <input type="date" value="${escapeHTML(salesHistoryStart)}" onchange="salesHistoryStart=this.value; renderApp();" class="erp-input w-auto tabular-nums" title="Tanggal mulai" />
+          <span class="text-xs text-[#5F6560]">s.d.</span>
+          <input type="date" value="${escapeHTML(salesHistoryEnd)}" onchange="salesHistoryEnd=this.value; renderApp();" class="erp-input w-auto tabular-nums" title="Tanggal akhir" />
+          ${(salesHistorySearch || salesHistoryStart || salesHistoryEnd) ? `<button type="button" onclick="salesHistorySearch=''; salesHistoryStart=''; salesHistoryEnd=''; renderApp();" class="px-3 py-2 text-xs font-semibold btn-ghost">Reset</button>` : ''}
+        </div>
       </div>
       <div class="overflow-x-auto"><table class="erp-table"><thead><tr><th>No. Nota</th><th>Waktu</th><th>Pelanggan</th><th>Metode</th><th class="text-right">Qty</th><th class="text-right">Total</th><th class="text-right">Aksi</th></tr></thead><tbody>${rows}</tbody></table></div>
     </div>
@@ -3211,7 +3482,7 @@ let auditModuleFilter = 'Semua';
 function renderAuditHTML() {
   const modules = ['Semua', ...Array.from(new Set(DB.auditLogs.map(l => l.module)))];
   const q = auditSearchTerm.trim().toLowerCase();
-  const filtered = DB.auditLogs.filter(l => (auditModuleFilter === 'Semua' || l.module === auditModuleFilter) && (!q || l.user.toLowerCase().includes(q) || l.action.toLowerCase().includes(q) || l.detail.toLowerCase().includes(q)));
+  const filtered = DB.auditLogs.filter(l => (auditModuleFilter === 'Semua' || l.module === auditModuleFilter) && (!q || l.user.toLowerCase().includes(q) || l.action.toLowerCase().includes(q) || l.detail.toLowerCase().includes(q))).slice().sort((a, b) => String(b.timestamp).localeCompare(String(a.timestamp)));
   return `
     <div class="riq-card overflow-hidden">
       <div class="p-6 border-b border-black/[0.06] dark:border-white/[0.08] flex flex-wrap items-center justify-between gap-3">
@@ -3252,7 +3523,7 @@ function renderReconciliationHTML() {
           <h2 class="text-[17px] font-bold">Verifikasi Kas Fisik</h2>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
             <div><label class="block text-xs font-semibold mb-1.5">Tunai Fisik (Rp)</label><input id="rek-cash" type="number" min="0" value="${sysCash}" oninput="updateReconDiff(${sysTotal})" class="erp-input tabular-nums" /></div>
-            <div><label class="block text-xs font-semibold mb-1.5">QRIS / Transfer Masuk (Rp)</label><input id="rek-noncash" type="number" min="0" value="${sysNonCash}" oninput="updateReconDiff(${sysTotal})" class="erp-input tabular-nums" /></div>
+            <div><label class="block text-xs font-semibold mb-1.5">QRIS / Transfer Bank Masuk (Rp)</label><input id="rek-noncash" type="number" min="0" value="${sysNonCash}" oninput="updateReconDiff(${sysTotal})" class="erp-input tabular-nums" /></div>
           </div>
           <div><label class="block text-xs font-semibold mb-1.5">Catatan</label><input id="rek-note" type="text" class="erp-input" placeholder="Catatan pemeriksaan..." /></div>
           <div class="rounded-2xl glass-surface-soft p-4 flex flex-wrap items-center justify-between gap-3">
@@ -3326,6 +3597,9 @@ function bootApp() {
     } else {
       document.getElementById('login-view').classList.remove('hidden');
       document.getElementById('app-view').classList.add('hidden');
+      requestAnimationFrame(() => {
+        positionDemoGlider(document.querySelector('#demo-chips .demo-chip.is-active'), false);
+      });
     }
 
     // Cek backend MySQL secara asynchronous di background (tidak pernah memblok layar!)

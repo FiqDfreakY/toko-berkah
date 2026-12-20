@@ -709,6 +709,15 @@ html.dark .cselect-trigger.is-open .cselect-chevron { color: #52B788; }
   from { opacity: 0; transform: translateY(-6px) scale(0.97); }
   to { opacity: 1; transform: translateY(0) scale(1); }
 }
+@keyframes cselectMenuOut {
+  from { opacity: 1; transform: translateY(0) scale(1); }
+  to { opacity: 0; transform: translateY(-6px) scale(0.97); }
+}
+.cselect-menu.is-closing,
+.riq-popover.is-closing {
+  animation: cselectMenuOut 150ms cubic-bezier(0.4, 0, 1, 1) forwards;
+  pointer-events: none;
+}
 .cselect-menu {
   position: fixed;
   z-index: 950;
@@ -750,7 +759,15 @@ html.dark .cselect-option.is-selected { background-color: rgba(82, 183, 136, 0.2
   from { opacity: 0; transform: scale(0.96) translateY(8px); }
   to { opacity: 1; transform: scale(1) translateY(0); }
 }
+@keyframes modalOut {
+  from { opacity: 1; transform: scale(1) translateY(0); }
+  to { opacity: 0; transform: scale(0.96) translateY(8px); }
+}
 .modal-panel { animation: modalIn 190ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+.modal-panel.is-closing {
+  animation: modalOut 150ms cubic-bezier(0.4, 0, 1, 1) forwards;
+  pointer-events: none;
+}
 .riq-popover {
   animation: cselectMenuIn 160ms cubic-bezier(0.22, 1, 0.36, 1) both;
   /* Efek kaca lebih transparan dengan blur tebal agar konten belakang tidak nabrak */
@@ -1219,4 +1236,190 @@ html.dark .mascot-bubble-tail {
     background: #FFFFFF !important;
     color: #000000 !important;
   }
+}
+
+/* Sesuaikan kontrol bawaan browser di dark mode */
+html.dark {
+  color-scheme: dark;
+}
+
+/* Hilangkan kotak panah putih bawaan pada input angka */
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+input[type="number"] {
+  -moz-appearance: textfield;
+}
+
+/* Animasi Glider Pill Akun Demo Cepat (Login) */
+.demo-chips-glider {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 0;
+  border-radius: 9999px;
+  pointer-events: none;
+  background: #141615;
+  box-shadow: 0 8px 20px -6px rgba(20, 22, 21, 0.38);
+  opacity: 0;
+  will-change: transform, width, height, opacity;
+  transition:
+    transform 340ms cubic-bezier(0.22, 1, 0.36, 1),
+    width 320ms cubic-bezier(0.22, 1, 0.36, 1),
+    height 320ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 180ms ease;
+}
+html.dark .demo-chips-glider {
+  background: #F3F5F2;
+  box-shadow: 0 8px 22px -6px rgba(0, 0, 0, 0.55);
+}
+.demo-chips-glider.no-anim {
+  transition: none !important;
+}
+@keyframes demoChipPop {
+  0% { transform: scale(1); }
+  45% { transform: scale(0.95); }
+  100% { transform: scale(1); }
+}
+.demo-chip {
+  background: rgba(255, 255, 255, 0.52);
+  border: 1px solid rgba(20, 22, 21, 0.08);
+  color: #141615;
+  transition:
+    color 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 220ms ease,
+    border-color 220ms ease,
+    transform 160ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.demo-chip:hover:not(.is-active) {
+  background: rgba(255, 255, 255, 0.82);
+  transform: translateY(-1px);
+}
+.demo-chip:active {
+  transform: scale(0.95);
+}
+.demo-chip.is-active {
+  background: transparent;
+  border-color: transparent;
+  color: #FFFFFF;
+}
+html.dark .demo-chip {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.11);
+  color: #E8ECE9;
+}
+html.dark .demo-chip:hover:not(.is-active) {
+  background: rgba(255, 255, 255, 0.13);
+}
+html.dark .demo-chip.is-active {
+  background: transparent;
+  border-color: transparent;
+  color: #141615;
+}
+.demo-chip.is-popping {
+  animation: demoChipPop 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes fieldFillFlash {
+  0% { box-shadow: 0 0 0 0 rgba(82, 183, 136, 0.45); border-color: #52B788; }
+  100% { box-shadow: 0 0 0 6px rgba(82, 183, 136, 0); }
+}
+.login-field.is-filled-flash {
+  animation: fieldFillFlash 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Animasi Glider Pill Kategori & Metode Pembayaran Kasir (POS) */
+.pos-pill-glider {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 0;
+  border-radius: 9999px;
+  pointer-events: none;
+  background: #141615;
+  box-shadow: 0 8px 20px -6px rgba(20, 22, 21, 0.36);
+  opacity: 0;
+  will-change: transform, width, height, opacity;
+  transition:
+    transform 340ms cubic-bezier(0.22, 1, 0.36, 1),
+    width 320ms cubic-bezier(0.22, 1, 0.36, 1),
+    height 320ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 180ms ease;
+}
+.pos-pill-glider.pos-pay-glider {
+  border-radius: 12px;
+}
+html.dark .pos-pill-glider {
+  background: #F3F5F2;
+  box-shadow: 0 8px 22px -6px rgba(0, 0, 0, 0.55);
+}
+.pos-pill-glider.no-anim {
+  transition: none !important;
+}
+.pos-cat-chip,
+.pos-pay-chip {
+  background: rgba(255, 255, 255, 0.52);
+  border: 1px solid rgba(20, 22, 21, 0.08);
+  color: #141615;
+  transition:
+    color 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 220ms ease,
+    border-color 220ms ease,
+    transform 160ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.pos-cat-chip:hover:not(.is-active),
+.pos-pay-chip:hover:not(.is-active) {
+  background: rgba(255, 255, 255, 0.82);
+  transform: translateY(-1px);
+}
+.pos-cat-chip:active,
+.pos-pay-chip:active {
+  transform: scale(0.96);
+}
+.pos-cat-chip.is-active,
+.pos-pay-chip.is-active {
+  background: transparent;
+  border-color: transparent;
+  color: #FFFFFF;
+}
+html.dark .pos-cat-chip,
+html.dark .pos-pay-chip {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.11);
+  color: #D5DBD6;
+}
+html.dark .pos-cat-chip:hover:not(.is-active),
+html.dark .pos-pay-chip:hover:not(.is-active) {
+  background: rgba(255, 255, 255, 0.13);
+}
+html.dark .pos-cat-chip.is-active,
+html.dark .pos-pay-chip.is-active {
+  background: transparent;
+  border-color: transparent;
+  color: #141615;
+}
+.pos-cat-chip.is-popping,
+.pos-pay-chip.is-popping {
+  animation: demoChipPop 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.pos-cash-wrap {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  margin-top: 0 !important;
+  pointer-events: none;
+  transition:
+    grid-template-rows 280ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 220ms ease,
+    margin-top 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.pos-cash-wrap.is-open {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  margin-top: 16px !important;
+  pointer-events: auto;
+}
+.pos-cash-wrap > div {
+  overflow: hidden;
 }

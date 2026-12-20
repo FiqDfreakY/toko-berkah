@@ -454,7 +454,7 @@
               Gunakan username dan kata sandi petugas Toko Berkah.
             </p>
 
-            <form id="login-form" onsubmit="handleLogin(event)" class="mt-6 space-y-4">
+            <form id="login-form" onsubmit="handleLogin(event)" class="mt-6 space-y-4" novalidate>
               <div>
                 <label for="login-username" class="block text-[12.5px] font-semibold mb-1.5">Username</label>
                 <input id="login-username" type="text" autocomplete="username" placeholder="Masukkan username" value="pemilik" class="login-field" required />
@@ -480,11 +480,12 @@
             <!-- Akun Demo Cepat (Sejajar Penuh 4 Kolom Proporsional) -->
             <div class="mt-6 pt-5 border-t border-black/[0.06] dark:border-white/[0.08]">
               <div class="text-[12px] font-bold mb-3">Akun demo cepat</div>
-              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2" id="demo-chips">
-                <button type="button" data-demo="pemilik" onclick="fillDemo('pemilik','pemilik123', this)" class="demo-chip w-full px-2 py-2 rounded-full text-[12.5px] font-semibold text-center btn-obsidian transition-all cursor-pointer">Pemilik</button>
-                <button type="button" data-demo="inventaris" onclick="fillDemo('inventaris','inv123', this)" class="demo-chip w-full px-2 py-2 rounded-full text-[12.5px] font-semibold text-center glass-surface-soft text-[#141615] dark:text-[#E8ECE9] hover:bg-white/80 dark:hover:bg-white/15 transition-all cursor-pointer">Inventaris</button>
-                <button type="button" data-demo="kasir" onclick="fillDemo('kasir','kasir123', this)" class="demo-chip w-full px-2 py-2 rounded-full text-[12.5px] font-semibold text-center glass-surface-soft text-[#141615] dark:text-[#E8ECE9] hover:bg-white/80 dark:hover:bg-white/15 transition-all cursor-pointer">Kasir</button>
-                <button type="button" data-demo="keuangan" onclick="fillDemo('keuangan','keu123', this)" class="demo-chip w-full px-2 py-2 rounded-full text-[12.5px] font-semibold text-center glass-surface-soft text-[#141615] dark:text-[#E8ECE9] hover:bg-white/80 dark:hover:bg-white/15 transition-all cursor-pointer">Keuangan</button>
+              <div class="relative grid grid-cols-2 sm:grid-cols-4 gap-2" id="demo-chips">
+                <div id="demo-chips-glider" class="demo-chips-glider" aria-hidden="true"></div>
+                <button type="button" data-demo="pemilik" onclick="fillDemo('pemilik','pemilik123', this)" class="demo-chip is-active relative z-10 w-full px-2 py-2 rounded-full text-[12.5px] font-semibold text-center cursor-pointer">Pemilik</button>
+                <button type="button" data-demo="inventaris" onclick="fillDemo('inventaris','inv123', this)" class="demo-chip relative z-10 w-full px-2 py-2 rounded-full text-[12.5px] font-semibold text-center cursor-pointer">Inventaris</button>
+                <button type="button" data-demo="kasir" onclick="fillDemo('kasir','kasir123', this)" class="demo-chip relative z-10 w-full px-2 py-2 rounded-full text-[12.5px] font-semibold text-center cursor-pointer">Kasir</button>
+                <button type="button" data-demo="keuangan" onclick="fillDemo('keuangan','keu123', this)" class="demo-chip relative z-10 w-full px-2 py-2 rounded-full text-[12.5px] font-semibold text-center cursor-pointer">Keuangan</button>
               </div>
 
               <!-- Tautan Uji Akun Nonaktif & Reset Data (Transparan Tanpa Box) -->
